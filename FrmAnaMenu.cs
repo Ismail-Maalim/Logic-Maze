@@ -67,9 +67,7 @@ namespace Logic_Maze
             
             FrmOyun frmOyun = new FrmOyun(seviye); // Pass the selected level to the FrmOyun constructor
             frmOyun.Show();
-            this.Hide(); // Hide the main menu form when the game starts
-
-            MessageBox.Show("Seçilen Seviye: " + seviye, "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            this.Hide();
         }
 
         private void btnYeniOyun_Click(object sender, EventArgs e)
@@ -83,7 +81,6 @@ namespace Logic_Maze
 
             FrmIstatistik istatistikForm = new FrmIstatistik();
             istatistikForm.ShowDialog();
-            MessageBox.Show("Skorlar ve Grafikler formu açıldı.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
             
         }
 

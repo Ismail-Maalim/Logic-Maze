@@ -55,7 +55,7 @@ namespace Logic_Maze
                         Database.KullaniciAdi = dr["KullaniciAdi"].ToString();
                         girisBasarili = true;
                     }
-                } // reader burada kapatılır, DB kilidi serbest kalır
+                }
 
                 if (girisBasarili)
                 {
@@ -68,7 +68,6 @@ namespace Logic_Maze
                 {
                     MessageBox.Show("Kullanıcı adı veya şifre yanlış.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
-
             }
 
 
@@ -91,11 +90,26 @@ namespace Logic_Maze
                 return;
             }
 
+            if (sifre != sifreTekrar)
+            {
+                MessageBox.Show("Şifreler eşleşmiyor.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             try
             {
                 using (SQLiteConnection con = new SQLiteConnection(Database.Veritabani.ConnectionString))
                 {
                     con.Open();
+
+                    var kontrol = new SQLiteCommand("SELECT COUNT(*) FROM Kullanicilar WHERE KullaniciAdi = @KullaniciAdi", con);
+                    kontrol.Parameters.AddWithValue("@KullaniciAdi", kullaniciAdi);
+                    if (Convert.ToInt32(kontrol.ExecuteScalar()) > 0)
+                    {
+                        MessageBox.Show("Bu kullanıcı adı zaten kullanılıyor.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
                     string sql = "INSERT INTO Kullanicilar (KullaniciAdi, Sifre) VALUES (@KullaniciAdi, @Sifre)";
                     SQLiteCommand cmd = new SQLiteCommand(sql, con);
                     cmd.Parameters.AddWithValue("@KullaniciAdi", kullaniciAdi);
@@ -111,7 +125,7 @@ namespace Logic_Maze
             }
             catch (SQLiteException ex)
             {
-                MessageBox.Show("Bu kullanıcı adı zaten kullanılıyor: " + ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Kayıt yapılamadı: " + ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

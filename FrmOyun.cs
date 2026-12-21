@@ -1,303 +1,394 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Data.SQLite;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Logic_Maze
 {
     public partial class FrmOyun : Form
     {
+        private const string ILERI = "ILERI", SOL = "SOLA DÖN", SAG = "SAĞA DÖN";
+        private const string TEKRAR = "TEKRARLA ", SON = "TEKRAR SONU";
+        private const int AZAMI_ADIM = 500;
+
         private int aktifSeviye;
-        private int puan = 0;
-        private int robotSatir = 5;
-        private int robotSutun = 1;
-        private int robotYon = 0; // 0: yukarı, 1: sağ, 2: aşağı, 3: sol
-        private int adimIndex = 0;
+        private int puan, bolumBasiPuan;
+        private int robotSatir, robotSutun, robotYon;
+        private int adimIndex;
+        private int hedefKomut, kalanAltin;
+        private bool oyunBitti;
 
-        private Panel[,] hucre = new Panel[8, 8];
-        private int[,] harita = new int[8, 8];
+        private List<int> adimlar;
 
-        //0 : Yol, 1: Duvar, 2 : Altın, 4: tuzak 9 : Çıkış
-        private readonly int[,] seviye1 = new int[8, 8]
-        {
-            { 1, 1, 1, 1, 1, 1, 1, 1 },
-            { 1, 0, 0, 2, 1, 0, 9, 1 },
-            { 1, 1, 1, 0, 1, 0, 1, 1 },
-            { 1, 0, 0, 2, 0, 0, 1, 1 },
-            { 1, 0, 1, 1, 1, 2, 0, 1 },
-            { 1, 0, 0, 2, 0, 0, 0, 1 },
-            { 1, 1, 1, 1, 1, 1, 1, 1 },
-            { 1, 1, 1, 1, 1, 1, 1, 1 }
-        };
+        private readonly Panel[,] hucre = new Panel[8, 8];
+        private readonly char[,] harita = new char[8, 8];
+        private Image duvarResmi, altinResmi, tuzakResmi, cikisResmi, robotResmi;
+        private Label lblYon;
 
-        private readonly int[,] seviye2 = new int[8, 8]
-        {
-            { 1, 1, 1, 1, 1, 1, 1, 1 },
-            { 1, 0, 0, 2, 1, 0, 9, 1 },
-            { 1, 4, 4, 0, 1, 0, 4, 1 },
-            { 1, 0, 0, 2, 0, 0, 4, 1 },
-            { 1, 0, 4, 4, 4, 2, 0, 1 },
-            { 1, 0, 0, 2, 0, 4, 4, 1 },
-            { 1, 4, 4, 4, 4, 4, 4 ,1 },
-            { 1 ,1 ,1 ,1 ,1 ,1 ,1 ,1 }
-        };
+        private Button btnTekrarla, btnTekrarSonu, btnCalistir, btnAdim, btnDurdur;
+        private NumericUpDown nudTekrar;
+        private TrackBar trkHiz;
 
         public FrmOyun(int baslangicSeviyesi)
         {
             InitializeComponent();
             aktifSeviye = baslangicSeviyesi;
+            kontrolleriOlustur();
         }
 
         private void FrmOyun_Load(object sender, EventArgs e)
         {
+            resimleriYukle();
             haritaKur();
             bolumYukle(aktifSeviye);
         }
 
+        // ---------- Arayüz ----------
+
+        private void kontrolleriOlustur()
+        {
+            btnTekrarla  = dugme("Tekrarla",    765, 305, 104, () => komutEkle(TEKRAR + nudTekrar.Value));
+            nudTekrar    = new NumericUpDown { Minimum = 2, Maximum = 9, Value = 3, Location = new Point(878, 309), Width = 60 };
+            btnTekrarSonu = dugme("Tekrar Sonu", 945, 305, 129, () => komutEkle(SON));
+            btnCalistir  = dugme("Çalıştır",    765, 345, 104, calistir);
+            btnAdim      = dugme("Adım",        878, 345,  95, adimCalistir);
+            btnDurdur    = dugme("Durdur",      980, 345,  94, () => bolumYukle(aktifSeviye));
+
+            var lblHiz = new Label { Text = "Hız:", AutoSize = true, Location = new Point(765, 395) };
+            trkHiz = new TrackBar { Minimum = 1, Maximum = 5, Value = 3, Location = new Point(810, 390), Width = 264 };
+            trkHiz.ValueChanged += (s, e2) => hizAyarla();
+
+            Controls.AddRange(new Control[] { nudTekrar, lblHiz, trkHiz });
+            hizAyarla();
+        }
+
+        private Button dugme(string yazi, int x, int y, int genislik, Action tikla)
+        {
+            var b = new Button { Text = yazi, Location = new Point(x, y), Size = new Size(genislik, 30) };
+            b.Click += (s, e) => tikla();
+            Controls.Add(b);
+            return b;
+        }
+
+        private void hizAyarla()
+        {
+            int[] sureler = { 1000, 750, 500, 300, 150 };
+            tmrYurutucu.Interval = sureler[trkHiz.Value - 1];
+        }
+
+        private void kontrolleriAyarla()
+        {
+            bool programVar = adimlar != null;
+            bool duzenle = !programVar && !oyunBitti;
+            foreach (Control k in new Control[] { btnIleri, btnSolaDon, btnSagDon, btnTemizle, btnGeriAl,
+                                                  btnTekrarla, btnTekrarSonu, nudTekrar })
+                k.Enabled = duzenle;
+            mnuTemizle.Enabled = mnuKaydet.Enabled = mnuYukle.Enabled = duzenle;
+            btnCalistir.Enabled = mnuCalistir.Enabled = btnAdim.Enabled = !tmrYurutucu.Enabled && !oyunBitti;
+            btnDurdur.Enabled = programVar;
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (!nudTekrar.ContainsFocus && !trkHiz.ContainsFocus)
+            {
+                Button b = null;
+                if      (keyData == Keys.Up)                    b = btnIleri;
+                else if (keyData == Keys.Left)                  b = btnSolaDon;
+                else if (keyData == Keys.Right)                 b = btnSagDon;
+                else if (keyData == Keys.Delete || keyData == Keys.Back) b = btnGeriAl;
+                else if (keyData == Keys.F5)                   b = btnCalistir;
+                else if (keyData == Keys.F10)                  b = btnAdim;
+
+                if (b != null) { b.PerformClick(); return true; }
+                if (keyData == Keys.Escape) { lstKomutlar.ClearSelected(); return true; }
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        // ---------- Bölüm ve çizim ----------
+
+        private static string bolumYolu(int seviye) =>
+            Path.Combine(Application.StartupPath, "Bolumler", "bolum" + seviye + ".txt");
+
         public void haritaKur()
         {
             pnlLabirent.Controls.Clear();
-            int hBoyut = 50; // hücre boyutu
-
+            const int boyut = 48;
             for (int r = 0; r < 8; r++)
-            {
                 for (int c = 0; c < 8; c++)
                 {
-                    Panel p = new Panel();
-                    p.Size = new Size(hBoyut - 1, hBoyut - 1);
-                    p.Location = new Point(c * hBoyut, r * hBoyut);
-                    p.BorderStyle = BorderStyle.FixedSingle;
-                    pnlLabirent.Controls.Add(p);
-                    hucre[r, c] = p;
+                    hucre[r, c] = new Panel
+                    {
+                        Size = new Size(boyut - 1, boyut - 1),
+                        Location = new Point(c * boyut, r * boyut),
+                        BorderStyle = BorderStyle.FixedSingle,
+                        BackgroundImageLayout = ImageLayout.Stretch
+                    };
+                    pnlLabirent.Controls.Add(hucre[r, c]);
                 }
-            }
         }
 
         public void bolumYukle(int seviye)
         {
+            tmrYurutucu.Stop();
+            adimlar = null;
+            oyunBitti = false;
             aktifSeviye = seviye;
-            int[,] kaynak = (seviye == 1) ? seviye1 : seviye2;
-            Array.Copy(kaynak, harita, kaynak.Length); // harita dizisine kopyala
-            // Array.Clear kaldırıldı — seviye1/seviye2 readonly referans, Clear içeriği siler
-            robotSatir = 5;
-            robotSutun = 1;
-            robotYon = 1; // sağa dönük başlar
-              
+            puan = bolumBasiPuan;
+
+            string yol = bolumYolu(seviye);
+            if (!File.Exists(yol))
+            {
+                MessageBox.Show("Bölüm dosyası bulunamadı: " + yol, "Hata");
+                return;
+            }
+
+            string[] satirlar = File.ReadAllLines(yol);
+            hedefKomut = int.Parse(satirlar[0].Split('=')[1]);
+            kalanAltin = 0;
+
+            for (int r = 0; r < 8; r++)
+                for (int c = 0; c < 8; c++)
+                {
+                    char h = satirlar[r + 1][c];
+                    if (h == 'R') { robotSatir = r; robotSutun = c; h = '.'; }
+                    if (h == 'A') kalanAltin++;
+                    harita[r, c] = h;
+                }
+            robotYon = 1;
+
             haritaGorsel();
             bilgiGuncelle();
+            kontrolleriAyarla();
+        }
+
+        private void resimleriYukle()
+        {
+            duvarResmi = resimOku("duvar.png");
+            altinResmi = resimOku("altin.png");
+            tuzakResmi = resimOku("tuzak.png");
+            cikisResmi = resimOku("cikis.png");
+            robotResmi = resimOku("robot.png");
+
+            lblYon = new Label
+            {
+                Font = new Font("Arial", 24, FontStyle.Bold),
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                BackColor = Color.Transparent
+            };
+        }
+
+        private Image resimOku(string ad)
+        {
+            string path = Path.Combine(Application.StartupPath, "Resource", ad);
+            return File.Exists(path) ? Image.FromFile(path) : null;
+        }
+
+        private void hucreBoya(Panel p, Image resim, Color yedekRenk)
+        {
+            p.BackColor = resim == null ? yedekRenk : Color.White;
+            p.BackgroundImage = resim;
         }
 
         public void haritaGorsel()
         {
-            string resource = Path.Combine(Application.StartupPath, "Resources");
             string[] yonler = { "▲", "▶", "▼", "◀" };
-
             for (int r = 0; r < 8; r++)
-            {
                 for (int c = 0; c < 8; c++)
                 {
                     Panel p = hucre[r, c];
                     p.Controls.Clear();
-                    p.BackgroundImage = null;
-
-                    int hTipi = harita[r, c];
-                    
-                    if(hTipi == 1)
-                    {
-                        string path = Path.Combine(resource, "duvar.png");
-                        if(File.Exists(path))
-                            p.BackgroundImage = Image.FromFile(path);
-                        else
-                            p.BackColor = Color.Gray;
-                    }
-                    else if (hTipi == 2)
-                    {
-                        string path = Path.Combine(resource, "altin.png");
-                        if(File.Exists(path))
-                            p.BackgroundImage = Image.FromFile(path);
-                        else
-                            p.BackColor = Color.Yellow;
-                    }
-                    else if (hTipi == 4)
-                    {
-                        string path = Path.Combine(resource, "tuzak.png");
-                        if(File.Exists(path))
-                            p.BackgroundImage = Image.FromFile(path);
-                        else
-                            p.BackColor = Color.Red;
-                    }
-                    else if (hTipi == 9)
-                    {
-                        string path = Path.Combine(resource, "cikis.png");
-                        if (File.Exists(path))
-                            p.BackgroundImage = Image.FromFile(path);
-                        else
-                            p.BackColor = Color.LimeGreen;
-                    }
-                    else
-                    {
-                        p.BackColor = Color.White;
-                    }
+                    char h = harita[r, c];
 
                     if (r == robotSatir && c == robotSutun)
                     {
-                        string path = Path.Combine(resource, "robot.png");
-                        if (File.Exists(path))
-                            p.BackgroundImage = Image.FromFile(path);
-                        else
-                            p.BackColor = Color.Blue;
-
-                        Label lblYon = new Label();
+                        hucreBoya(p, robotResmi, Color.Blue);
                         lblYon.Text = yonler[robotYon];
-                        lblYon.Font = new Font("Arial", 24, FontStyle.Bold);
-                        lblYon.Dock = DockStyle.Fill;
-                        lblYon.TextAlign = ContentAlignment.MiddleCenter;
                         p.Controls.Add(lblYon);
                     }
+                    else if (h == '#') hucreBoya(p, duvarResmi, Color.Gray);
+                    else if (h == 'A') hucreBoya(p, altinResmi, Color.Yellow);
+                    else if (h == 'T') hucreBoya(p, tuzakResmi, Color.Red);
+                    else if (h == 'C') hucreBoya(p, cikisResmi, Color.LimeGreen);
+                    else hucreBoya(p, null, Color.White);
                 }
-            }
         }
-
 
         public void bilgiGuncelle()
         {
-            lblBilgi.Text = $"Oyuncu: {Database.KullaniciAdi}| Seviye: {aktifSeviye} | Puan: {puan}";
+            lblBilgi.Text = $"Oyuncu: {Database.KullaniciAdi} | Seviye: {aktifSeviye} | Puan: {puan} | Hedef: {hedefKomut} komut";
         }
 
-        // Butonlar ile komut ekleme
-        private void btnIleri_Click(object sender, EventArgs e)
+        // ---------- Komut listesi ----------
+
+        private void komutEkle(string komut)
         {
-            lstKomutlar.Items.Add("ILERI");
+            int secili = lstKomutlar.SelectedIndex;
+            int yer = secili < 0 ? lstKomutlar.Items.Count : secili + 1;
+            lstKomutlar.Items.Insert(yer, komut);
+            if (secili >= 0) lstKomutlar.SelectedIndex = yer;
         }
 
-        private void btnSolaDon_Click(object sender, EventArgs e)
+        private void btnIleri_Click(object sender, EventArgs e)   => komutEkle(ILERI);
+        private void btnSolaDon_Click(object sender, EventArgs e)  => komutEkle(SOL);
+        private void btnSagDon_Click(object sender, EventArgs e)   => komutEkle(SAG);
+        private void btnTemizle_Click(object sender, EventArgs e)  => lstKomutlar.Items.Clear();
+        private void mnuTemizle_Click(object sender, EventArgs e)  => lstKomutlar.Items.Clear();
+
+        private void btnGeriAl_Click(object sender, EventArgs e)
         {
-            lstKomutlar.Items.Add("SOLA DÖN");
+            int secili = lstKomutlar.SelectedIndex;
+            int yer = secili < 0 ? lstKomutlar.Items.Count - 1 : secili;
+            if (yer < 0) return;
+            lstKomutlar.Items.RemoveAt(yer);
+            if (secili >= 0) lstKomutlar.SelectedIndex = Math.Min(yer, lstKomutlar.Items.Count - 1);
         }
 
-        private void btnSagDon_Click(object sender, EventArgs e)
-        {
-            lstKomutlar.Items.Add("SAĞA DÖN");
-        }
+        // ---------- Çalıştırma ----------
 
-        private void btnTemizle_Click(object sender, EventArgs e)
+        private int blokAc(int i, List<int> sonuc, int derinlik)
         {
-            lstKomutlar.Items.Clear();
-        }
-
-        private void btnCalistir_Click(object sender, EventArgs e)
-        {
-            if(lstKomutlar.Items.Count == 0)
+            while (i < lstKomutlar.Items.Count)
             {
-                MessageBox.Show("Lütfen önce komut ekleyin.");
-                return;
+                string komut = lstKomutlar.Items[i].ToString();
+                if (komut == SON)
+                {
+                    if (derinlik == 0) throw new FormatException("Fazladan TEKRAR SONU var.");
+                    return i;
+                }
+                if (komut.StartsWith(TEKRAR))
+                {
+                    if (derinlik >= 3) throw new FormatException("En fazla 3 iç içe tekrar olabilir.");
+                    int kez = int.Parse(komut.Substring(TEKRAR.Length));
+                    int son = i;
+                    for (int k = 0; k < kez; k++)
+                        son = blokAc(i + 1, sonuc, derinlik + 1);
+                    i = son;
+                }
+                else
+                {
+                    sonuc.Add(i);
+                }
+                if (sonuc.Count > AZAMI_ADIM) throw new FormatException("Program çok uzun.");
+                i++;
             }
+            if (derinlik > 0) throw new FormatException("TEKRAR SONU eksik.");
+            return i;
+        }
+
+        private bool programHazirla()
+        {
+            if (adimlar != null) return true;
+            var liste = new List<int>();
+            try { blokAc(0, liste, 0); }
+            catch (FormatException ex) { MessageBox.Show(ex.Message, "Hata"); return false; }
+            if (liste.Count == 0) { MessageBox.Show("Lütfen önce komut ekleyin."); return false; }
+            adimlar = liste;
             adimIndex = 0;
-            tmrYurutucu.Start();
+            return true;
         }
 
-        private void tmrYurutucu_Tick(object sender, EventArgs e)
+        private void calistir()
         {
-            this.Text = "Adim:" + adimIndex;
-            if(adimIndex >= lstKomutlar.Items.Count)
+            if (oyunBitti || !programHazirla()) return;
+            tmrYurutucu.Start();
+            kontrolleriAyarla();
+        }
+
+        private void adimCalistir()
+        {
+            if (oyunBitti || tmrYurutucu.Enabled || !programHazirla()) return;
+            kontrolleriAyarla();
+            birAdim();
+        }
+
+        private void mnuCalistir_Click(object sender, EventArgs e) => calistir();
+        private void tmrYurutucu_Tick(object sender, EventArgs e)  => birAdim();
+
+        private void birAdim()
+        {
+            int satir = adimlar[adimIndex++];
+            lstKomutlar.SelectedIndex = satir;
+            string komut = lstKomutlar.Items[satir].ToString();
+
+            if      (komut == SAG)   robotYon = (robotYon + 1) % 4;
+            else if (komut == SOL)   robotYon = (robotYon + 3) % 4;
+            else if (komut == ILERI)
             {
-                tmrYurutucu.Stop();
-                MessageBox.Show("Tüm komutlar yürütüldü.","Bilgi");
-                bolumYukle(aktifSeviye); // Seviye yeniden yüklenir
-                return;
-            }
-            lstKomutlar.SelectedIndex = adimIndex;// secilen komut seçili hale gelir
-            string komut = lstKomutlar.Items[adimIndex].ToString();
-            adimIndex++;// sonraki komut için index artırılır
+                int r = robotSatir + (robotYon == 0 ? -1 : robotYon == 2 ? 1 : 0);
+                int c = robotSutun + (robotYon == 1 ?  1 : robotYon == 3 ? -1 : 0);
 
-            if(komut == "SAĞA DÖN") robotYon = (robotYon + 1) % 4; // +1 mod 4
-            else if (komut == "SOLA DÖN") robotYon = (robotYon + 3) % 4; // -1 mod 4
-            else if (komut == "ILERI")
-            {
-                int yeniSatir = robotSatir;
-                int yeniSutun = robotSutun;
-                if (robotYon == 0) yeniSatir--; // yukarı
-                else if (robotYon == 1) yeniSutun++; // sağ
-                else if (robotYon == 2) yeniSatir++; // aşağı
-                else if (robotYon == 3) yeniSutun--; // sol
-
-                // Sınır kontrolü — dizi dışına çıkmasın
-                if (yeniSatir < 0 || yeniSatir >= 8 || yeniSutun < 0 || yeniSutun >= 8)
+                if (r < 0 || r >= 8 || c < 0 || c >= 8 || harita[r, c] == '#')
                 {
-                    tmrYurutucu.Stop();
-                    MessageBox.Show("Harita dışına çıktınız! Bölüm sıfırlandı.", "Sınır Dışı");
-                    bolumYukle(aktifSeviye);
-                    return;
+                    basarisiz("Duvara çarptınız!"); return;
+                }
+                if (harita[r, c] == 'T')
+                {
+                    basarisiz("Tuzağa düştünüz!"); return;
                 }
 
-                int hedef = harita[yeniSatir, yeniSutun];
+                robotSatir = r; robotSutun = c;
 
-                if(hedef == 1) // Duvar
-                {
-                    tmrYurutucu.Stop();
-                    MessageBox.Show("Duvara çarptınız!  Bolum sifirlandi.", "Çarpışma");
-                    bolumYukle(aktifSeviye);
-                    return;
-                }
-                if(hedef == 4)// Tuzak
-                {
-                    tmrYurutucu.Stop();
-                    MessageBox.Show("Tuzaga düştünüz! Bolum sifirlandi.", "Tuzak");
-                    bolumYukle(aktifSeviye);
-                    return;
-                }
-
-                robotSatir = yeniSatir;
-                robotSutun = yeniSutun;
-
-                if(hedef == 2) // Altın
-                {
-                    puan += 50;
-                    harita[robotSatir, robotSutun] = 0;
-                }
-                else if (hedef == 9) // Çıkış
-                {
-                    tmrYurutucu.Stop();
-                    puan += 100;
-                    haritaGorsel();
-                    bilgiGuncelle();
-                    skorKaydet();
-                    
-                    if(aktifSeviye == 1)
-                    {
-                        MessageBox.Show("Tebrikler! 2. seviyeye geçiyorsunuz.", "Seviye Tamamlandı");
-                        lstKomutlar.Items.Clear();
-                        bolumYukle(2);
-                    }
-                    else
-                    {
-                        MessageBox.Show($"Tebrikler! Tüm oyunu bitirdiniz!\n Puanınız: {puan}" , "Oyun Tamamlandı"); 
-                       // btnAnaMenu.PerformClick();
-                       // bolumYukle(1); // Başlangıç seviyesine dön
-                    }
-                    return;
-                }
+                if (harita[r, c] == 'A') { puan += 50; kalanAltin--; harita[r, c] = '.'; }
+                else if (harita[r, c] == 'C') { bolumTamamlandi(); return; }
             }
 
             haritaGorsel();
             bilgiGuncelle();
+
+            if (adimIndex >= adimlar.Count)
+                basarisiz("Komutlar bitti ama çıkışa ulaşamadınız.");
         }
 
+        private void basarisiz(string mesaj)
+        {
+            tmrYurutucu.Stop();
+            int satir = lstKomutlar.SelectedIndex;
+            MessageBox.Show($"{mesaj}\nHata satırı: {satir + 1}", "Tekrar Deneyin");
+            bolumYukle(aktifSeviye);
+        }
+
+        private void bolumTamamlandi()
+        {
+            tmrYurutucu.Stop();
+            puan += 100;
+            haritaGorsel();
+            bilgiGuncelle();
+            skorKaydet();
+
+            int komutSayisi = lstKomutlar.Items.Cast<object>().Count(k => k.ToString() != SON);
+            int yildiz = 1 + (kalanAltin == 0 ? 1 : 0) + (komutSayisi <= hedefKomut ? 1 : 0);
+            string sonuc = new string('★', yildiz) + new string('☆', 3 - yildiz) +
+                           $"\nKomut: {komutSayisi} / Hedef: {hedefKomut}\nKalan altın: {kalanAltin}";
+
+            if (File.Exists(bolumYolu(aktifSeviye + 1)))
+            {
+                MessageBox.Show(sonuc, "Seviye Tamamlandı");
+                lstKomutlar.Items.Clear();
+                bolumBasiPuan = puan;
+                bolumYukle(aktifSeviye + 1);
+            }
+            else
+            {
+                adimlar = null;
+                oyunBitti = true;
+                kontrolleriAyarla();
+                MessageBox.Show($"{sonuc}\nPuanınız: {puan}", "Oyun Tamamlandı");
+            }
+        }
 
         private void skorKaydet()
         {
-            using (SQLiteConnection con  = new SQLiteConnection(Database.Veritabani.ConnectionString))
+            using (var con = new SQLiteConnection(Database.Veritabani.ConnectionString))
             {
                 con.Open();
                 string sql = "INSERT INTO Skor (KullaniciId, Seviye, Puan, HamleSayisi, Tarih) " +
-                    "VALUES (@KullaniciId, @Seviye, @Puan, @HamleSayisi, @Tarih)";
+                             "VALUES (@KullaniciId, @Seviye, @Puan, @HamleSayisi, @Tarih)";
                 using (var cmd = new SQLiteCommand(sql, con))
                 {
                     cmd.Parameters.AddWithValue("@KullaniciId", Database.KullaniciId);
@@ -310,136 +401,45 @@ namespace Logic_Maze
             }
         }
 
-        private void btnKaydet_Click(object sender, EventArgs e)
+        // ---------- Menü ----------
+
+        private void mnuKaydet_Click(object sender, EventArgs e)
         {
-            using (StreamWriter sw = new StreamWriter("komutlar.txt", false))
-            {
-                foreach (var item in lstKomutlar.Items)
-                    sw.WriteLine(item.ToString());
-            }
+            File.WriteAllLines("komutlar.txt", lstKomutlar.Items.Cast<object>().Select(k => k.ToString()));
             MessageBox.Show("Komutlar kaydedildi.", "Kaydedildi");
         }
 
-        private void btnYukle_Click(object sender, EventArgs e)
+        private void mnuYukle_Click(object sender, EventArgs e)
         {
-            if(!File.Exists("komutlar.txt"))
-            {
-                MessageBox.Show("Komut dosyası bulunamadı.", "Hata");
-                return;
-            }   
-            lstKomutlar.Items.Clear();// önce temizle
-            using (StreamReader sr = new StreamReader("komutlar.txt"))
-            {
-                string line;
-                while ((line = sr.ReadLine()) != null)
-                {
-                    lstKomutlar.Items.Add(line);
-                }
-            }
-            bilgiGuncelle();
-            MessageBox.Show("Komutlar başarıyla yüklendi.", "Yüklendi");
-        }
-
-        private void btnAnaMenu_Click(object sender, EventArgs e)
-        {
-            tmrYurutucu.Stop();
-
-            FrmAnaMenu menu = new FrmAnaMenu();
-            menu.Show();
-            this.Hide();
-            this.Close();
-        }
-
-        
-
-        private void btnGeriAl_Click(object sender, EventArgs e)
-        {
-            if (lstKomutlar.Items.Count > 0)
-            {
-                lstKomutlar.Items.RemoveAt(lstKomutlar.Items.Count - 1);
-                bilgiGuncelle();
-            }
-        }
-
-        private void toolStripMenuItem1_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        // MENÜSTRIP: KODU ÇALIŞTIR
-        private void mnuCalistir_Click(object sender, EventArgs e)
-        {
-            if (lstKomutlar.Items.Count == 0)
-            {
-                MessageBox.Show("Lütfen önce komut ekleyin.");
-                return;
-            }
-            adimIndex = 0;
-            tmrYurutucu.Start();
-        }
-
-        // MENÜSTRIP: YENİ LABİRENT (seviyeyi sıfırlayarak yeniden yükle)
-        private void mnuYeniLabirent_Click(object sender, EventArgs e)
-        {
-            bolumYukle(aktifSeviye);
-        }
-
-        // MENÜSTRIP: TEMİZLE
-        private void mnuTemizle_Click(object sender, EventArgs e)
-        {
+            if (!File.Exists("komutlar.txt")) { MessageBox.Show("Komut dosyası bulunamadı.", "Hata"); return; }
             lstKomutlar.Items.Clear();
-            bilgiGuncelle();
+            foreach (string s in File.ReadAllLines("komutlar.txt"))
+            {
+                bool tekrar = s.StartsWith(TEKRAR) && int.TryParse(s.Substring(TEKRAR.Length), out int n) && n >= 2 && n <= 9;
+                if (s == ILERI || s == SOL || s == SAG || s == SON || tekrar)
+                    lstKomutlar.Items.Add(s);
+            }
         }
 
-        // MENÜSTRIP: ANA MENÜYE DÖN
+        private void mnuYeniLabirent_Click(object sender, EventArgs e) => bolumYukle(aktifSeviye);
+
         private void mnuAnaMenu_Click(object sender, EventArgs e)
         {
             tmrYurutucu.Stop();
-            FrmAnaMenu menu = new FrmAnaMenu();
-            menu.Show();
-            this.Hide();
-            this.Close();
+            new FrmAnaMenu().Show();
+            Close();
         }
 
-        // MENÜSTRIP: DOSYAYA KAYDET
-        private void mnuKaydet_Click(object sender, EventArgs e)
-        {
-            using (StreamWriter sw = new StreamWriter("komutlar.txt", false))
-            {
-                foreach (var item in lstKomutlar.Items)
-                    sw.WriteLine(item.ToString());
-            }
-            MessageBox.Show("Komutlar kaydedildi.", "Kaydedildi");
-        }
+        private void toolStripMenuItem1_Click(object sender, EventArgs e) { }
 
-        // MENÜSTRIP: DOSYADAN YÜKLE
-        private void mnuYukle_Click(object sender, EventArgs e)
-        {
-            if (!File.Exists("komutlar.txt"))
-            {
-                MessageBox.Show("Komut dosyası bulunamadı.", "Hata");
-                return;
-            }
-            lstKomutlar.Items.Clear();
-            using (StreamReader sr = new StreamReader("komutlar.txt"))
-            {
-                string line;
-                while ((line = sr.ReadLine()) != null)
-                    lstKomutlar.Items.Add(line);
-            }
-            bilgiGuncelle();
-            MessageBox.Show("Komutlar başarıyla yüklendi.", "Yüklendi");
-        }
-
-        // MENÜSTRIP: NASIL OYNANIR?
         private void mnuNasilOynanir_Click(object sender, EventArgs e)
         {
             MessageBox.Show(
-                "1. Robotu İleri, Sola Dön ve Sağa Dön komutlarıyla çıkış kapısına yönlendirin.\n" +
-                "2. Yanlış komut eklediyseniz TEMİZLE ile baştan başlayın.\n" +
-                "3. Komut dizisini tamamlayınca 'KODU ÇALIŞTIR' butonuna basın.\n" +
-                "4. Altınlar +50 Puan, çıkış kapısı +100 Puan kazandırır.\n" +
-                "5. Duvarlara veya tuzaklara çarpmamaya dikkat edin!",
+                "Robotu çıkışa ulaştırın.\n\n" +
+                "Döngü: Tekrarla, komutlar, Tekrar Sonu.\n" +
+                "Yıldızlar: çıkış, tüm altınlar, hedef komut sayısı.\n\n" +
+                "Tuşlar: ↑ ileri, <- -> dön, Delete sil, Esc seçimi kaldır,\n" +
+                "F5 çalıştır, F10 adım adım.",
                 "Nasıl Oynanır?", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
