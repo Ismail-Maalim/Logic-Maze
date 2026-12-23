@@ -1,15 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Data.SQLite;
-using Logic_Maze;
 
 namespace Logic_Maze
 {
@@ -22,61 +13,51 @@ namespace Logic_Maze
 
         private void FrmAnaMenu_Load(object sender, EventArgs e)
         {
-            lblHosGeldin.Text = "Hoşgeldin, Oyuncu " + Database.KullaniciAdi + "!";
-            kuralDosyasi();
-            skorYukle(); // Grid'i doldur
+            lblHosGeldin.Text = "Welcome,  " + Database.KullaniciAdi + "!";
+            EnsureRulesFile();
+            LoadScores(); // Fill the grid
         }
 
 
-        public void kuralDosyasi()
+        public void EnsureRulesFile()
         {
             string filePath = "Kurallar.txt";
             if (!File.Exists(filePath))
             {
                 using(StreamWriter sw = new StreamWriter(filePath, false))
                 {
-                    sw.WriteLine("=== KOD KAŞİFİ: ALGORİTMA LABİRENTİ KURALLARI ===");
-                    sw.WriteLine("1. Robotu yön komutlarıyla çıkış kapısına ulaştırın.");
-                    sw.WriteLine("2. Duvara çarparsanız veya tuzağa düşerseniz oyun biter.");
-                    sw.WriteLine("3. Yol üzerindeki altınlar +50 ekstra puan kazandırır.");
-                    sw.WriteLine("4. Seviye 2'de tuzaklar aktiftir."); 
+                    sw.WriteLine("=== CODE EXPLORER: ALGORITHM LABYRINTH RULES ===");
+                    sw.WriteLine("1. Guide the robot to the exit using direction commands.");
+                    sw.WriteLine("2. If you hit a wall or fall into a trap, the game ends.");
+                    sw.WriteLine("3. Gold on the path grants +50 bonus points.");
+                    sw.WriteLine("4. Traps are active in Level 2.");
                 }
             }
         }
 
-        public void skorYukle()
+        public void LoadScores()
         {
-            using (SQLiteConnection con = new SQLiteConnection(Database.Veritabani.ConnectionString))
-            {
-                con.Open();
-                string sql = "SELECT Seviye, Puan, HamleSayisi AS 'Hamle Sayısı' FROM Skor " +
-                    "WHERE KullaniciId = @KullaniciId " +
-                    "ORDER BY Puan DESC";
-                SQLiteCommand cmd = new SQLiteCommand(sql, con);
-                cmd.Parameters.AddWithValue("@KullaniciId", Database.KullaniciId);
-                SQLiteDataAdapter da = new SQLiteDataAdapter(cmd);
-                DataTable dt = new DataTable();
-                da.Fill(dt);
-                dgvSonSkorlar.DataSource = dt;
-            }
+            dgvSonSkorlar.DataSource = VeriErisim.GetScores(Database.KullaniciId);
+            if (dgvSonSkorlar.Columns["Game No"] != null)
+                dgvSonSkorlar.Columns["Game No"].Visible = false;
         }
 
-        private void btnOyunaBasla_Click(object sender, EventArgs e)
+        private void btnStartGame_Click(object sender, EventArgs e)
         {
-            int seviye = rbSeviye2.Checked ? 2 : 1;// Determine the selected level based on the radio button
+            int seviye = rbLevel3.Checked ? 3 : rbSeviye2.Checked ? 2 : 1;// Determine the selected level based on the radio button
             
             FrmOyun frmOyun = new FrmOyun(seviye); // Pass the selected level to the FrmOyun constructor
             frmOyun.Show();
             this.Hide();
         }
 
-        private void btnYeniOyun_Click(object sender, EventArgs e)
+        private void btnNewGame_Click(object sender, EventArgs e)
         {
-            btnOyunaBasla.Enabled = true;// Enable the "Oyuna Başla" button when "Yeni Oyun" is clicked
+            btnOyunaBasla.Enabled = true;// Enable the "Start Game" button when "New Game" is clicked
             btnOyunaBasla.PerformClick();// 
         }
 
-        private void btnIstatistikler_Click(object sender, EventArgs e)
+        private void btnStatistics_Click(object sender, EventArgs e)
         {
 
             FrmIstatistik istatistikForm = new FrmIstatistik();
@@ -84,16 +65,16 @@ namespace Logic_Maze
             
         }
 
-        private void btnKural_Click(object sender, EventArgs e)
+        private void btnRules_Click(object sender, EventArgs e)
         {
             using (StreamReader sr = new StreamReader("Kurallar.txt"))
             {
                 string kurallar = sr.ReadToEnd();
-                MessageBox.Show(kurallar, "Oyun Kuralları", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(kurallar, "Game Rules", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
-        private void btnCikisYap_Click(object sender, EventArgs e)
+        private void btnLogout_Click(object sender, EventArgs e)
         {
             Database.KullaniciId = 0;
             Database.KullaniciAdi = null;

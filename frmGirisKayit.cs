@@ -1,14 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Data.SQLite;
-using System.IO;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace Logic_Maze
 {
@@ -22,10 +15,61 @@ namespace Logic_Maze
         private void frmGirisKayit_Load(object sender, EventArgs e)
         {
             //when the form loads, check if the database file exists, if not create it and prepare the tables
-            Database.Veritabani.Hazirla();
+            Database.Veritabani.Initialize();
+            UpdatePasswordRules();
+            UpdateLoginPasswordStatus();
         }
 
-        private void btnGirisYap_Click(object sender, EventArgs e)
+        private void txtLoginUsername_TextChanged(object sender, EventArgs e)
+        {
+            UpdateLoginPasswordStatus();
+        }
+
+        private void txtLoginPassword_TextChanged(object sender, EventArgs e)
+        {
+            UpdateLoginPasswordStatus();
+        }
+
+        private void UpdateLoginPasswordStatus()
+        {
+            string kullaniciAdi = txtGirisKullaniciAdi.Text.Trim();
+            string sifre = txtGirisSifre.Text.Trim();
+            bool dogru = kullaniciAdi.Length > 0 && sifre.Length > 0 &&
+                         VeriErisim.IsUserPasswordCorrect(kullaniciAdi, sifre);
+
+            lblGirisSifreDurum.Text = dogru ? "✓ Correct password" : "✗ Incorrect password";
+            lblGirisSifreDurum.ForeColor = dogru ? System.Drawing.Color.Green : System.Drawing.Color.Red;
+        }
+
+        private void txtRegisterPassword_TextChanged(object sender, EventArgs e)
+        {
+            UpdatePasswordRules();
+        }
+
+        private void txtRegisterPasswordRepeat_TextChanged(object sender, EventArgs e)
+        {
+            UpdatePasswordRules();
+        }
+
+        private void UpdatePasswordRules()
+        {
+            string sifre = txtKayitSifre.Text;
+            bool buyukHarf = sifre.Any(char.IsUpper);
+            bool rakam = sifre.Any(char.IsDigit);
+            bool ozelKarakter = sifre.Any(c => !char.IsLetterOrDigit(c));
+
+            ShowRule(lblSifreBuyuk, buyukHarf, "Uppercase letter");
+            ShowRule(lblSifreRakam, rakam, "Number");
+            ShowRule(lblSifreOzel, ozelKarakter, "Special character");
+        }
+
+        private static void ShowRule(Label etiket, bool saglandi, string kuralAdi)
+        {
+            etiket.Text = (saglandi ? "✓ " : "✗ ") + kuralAdi;
+            etiket.ForeColor = saglandi ? System.Drawing.Color.Green : System.Drawing.Color.Red;
+        }
+
+        private void btnLogin_Click(object sender, EventArgs e)
         {
             errorProvider1.Clear();
 
@@ -34,49 +78,23 @@ namespace Logic_Maze
 
             if (string.IsNullOrEmpty(kullaniciAdi) || string.IsNullOrEmpty(sifre))
             {
-                MessageBox.Show("Lütfen kullanıcı adı ve şifreyi giriniz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter your username and password.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            using (SQLiteConnection con = new SQLiteConnection(Database.Veritabani.ConnectionString))
+            if (VeriErisim.Login(kullaniciAdi, sifre))
             {
-                con.Open();
-                string sql = "SELECT Id, KullaniciAdi FROM Kullanicilar WHERE KullaniciAdi = @KullaniciAdi AND Sifre = @Sifre";
-                SQLiteCommand cmd = new SQLiteCommand(sql, con);
-                cmd.Parameters.AddWithValue("@KullaniciAdi", kullaniciAdi);
-                cmd.Parameters.AddWithValue("@Sifre", sifre);
-
-                bool girisBasarili = false;
-                using (SQLiteDataReader dr = cmd.ExecuteReader())
-                {
-                    if (dr.Read())
-                    {
-                        Database.KullaniciId = int.Parse(dr["Id"].ToString());
-                        Database.KullaniciAdi = dr["KullaniciAdi"].ToString();
-                        girisBasarili = true;
-                    }
-                }
-
-                if (girisBasarili)
-                {
-                    FrmAnaMenu frmAnaMenu = new FrmAnaMenu();
-                    frmAnaMenu.Show();
-                    this.Hide();
-                    MessageBox.Show("Hosgeldiniz, " + Database.KullaniciAdi + "!", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                else
-                {
-                    MessageBox.Show("Kullanıcı adı veya şifre yanlış.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                new FrmAnaMenu().Show();
+                this.Hide();
+                MessageBox.Show("Welcome, " + Database.KullaniciAdi + "!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-
-
-
+            else
+            {
+                MessageBox.Show("Invalid username or password.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
-
-
-        private void btnKayitOl_Click(object sender, EventArgs e)
+        private void btnRegister_Click(object sender, EventArgs e)
         {
             errorProvider1.Clear();
 
@@ -84,39 +102,34 @@ namespace Logic_Maze
             string sifre = txtKayitSifre.Text.Trim();
             string sifreTekrar = txtKayitSifreTekrar.Text.Trim();
 
-            if(string.IsNullOrEmpty(kullaniciAdi) || string.IsNullOrEmpty(sifre) || string.IsNullOrEmpty(sifreTekrar))
+            if (string.IsNullOrEmpty(kullaniciAdi) || string.IsNullOrEmpty(sifre) || string.IsNullOrEmpty(sifreTekrar))
             {
-                MessageBox.Show("Lütfen tüm alanları doldurunuz.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please fill in all fields.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (sifre != sifreTekrar)
             {
-                MessageBox.Show("Şifreler eşleşmiyor.", "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Passwords do not match.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!sifre.Any(char.IsUpper) || !sifre.Any(char.IsDigit) || !sifre.Any(c => !char.IsLetterOrDigit(c)))
+            {
+                MessageBox.Show("Password must contain at least one uppercase letter, one number, and one special character.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             try
             {
-                using (SQLiteConnection con = new SQLiteConnection(Database.Veritabani.ConnectionString))
+                if (VeriErisim.UserExists(kullaniciAdi))
                 {
-                    con.Open();
-
-                    var kontrol = new SQLiteCommand("SELECT COUNT(*) FROM Kullanicilar WHERE KullaniciAdi = @KullaniciAdi", con);
-                    kontrol.Parameters.AddWithValue("@KullaniciAdi", kullaniciAdi);
-                    if (Convert.ToInt32(kontrol.ExecuteScalar()) > 0)
-                    {
-                        MessageBox.Show("Bu kullanıcı adı zaten kullanılıyor.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    string sql = "INSERT INTO Kullanicilar (KullaniciAdi, Sifre) VALUES (@KullaniciAdi, @Sifre)";
-                    SQLiteCommand cmd = new SQLiteCommand(sql, con);
-                    cmd.Parameters.AddWithValue("@KullaniciAdi", kullaniciAdi);
-                    cmd.Parameters.AddWithValue("@Sifre", sifre);
-                    cmd.ExecuteNonQuery();
+                    MessageBox.Show("This username is already taken.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
-                MessageBox.Show("Kayıt başarılı! Giriş yapabilirsiniz.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                VeriErisim.AddUser(kullaniciAdi, sifre);
+                MessageBox.Show("Registration successful! You can now log in.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 txtKayitKullaniciAdi.Clear();
                 txtKayitSifre.Clear();
@@ -125,13 +138,8 @@ namespace Logic_Maze
             }
             catch (SQLiteException ex)
             {
-                MessageBox.Show("Kayıt yapılamadı: " + ex.Message, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Registration failed: " + ex.Message, "Warning", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
-
-
-
-
     }
 }

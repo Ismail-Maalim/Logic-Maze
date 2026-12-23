@@ -53,6 +53,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Database.cs" />
+    <Compile Include="VeriErisim.cs" />
     <Compile Include="FrmAnaMenu.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -28,9 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea3 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend3 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series3 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea5 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend5 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series5 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.chartSkor = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.dgvTumSkor = new System.Windows.Forms.DataGridView();
             this.lblOzet = new System.Windows.Forms.Label();
@@ -42,17 +42,18 @@
             // 
             // chartSkor
             // 
-            chartArea3.Name = "ChartArea1";
-            this.chartSkor.ChartAreas.Add(chartArea3);
-            legend3.Name = "Legend1";
-            this.chartSkor.Legends.Add(legend3);
-            this.chartSkor.Location = new System.Drawing.Point(12, 52);
+            chartArea5.Name = "ChartArea1";
+            this.chartSkor.ChartAreas.Add(chartArea5);
+            legend5.Name = "Legend1";
+            this.chartSkor.Legends.Add(legend5);
+            this.chartSkor.Location = new System.Drawing.Point(12, 68);
+            this.chartSkor.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.chartSkor.Name = "chartSkor";
-            series3.ChartArea = "ChartArea1";
-            series3.Legend = "Legend1";
-            series3.Name = "Series1";
-            this.chartSkor.Series.Add(series3);
-            this.chartSkor.Size = new System.Drawing.Size(344, 300);
+            series5.ChartArea = "ChartArea1";
+            series5.Legend = "Legend1";
+            series5.Name = "Series1";
+            this.chartSkor.Series.Add(series5);
+            this.chartSkor.Size = new System.Drawing.Size(306, 240);
             this.chartSkor.TabIndex = 0;
             this.chartSkor.Text = "chart1";
             // 
@@ -60,56 +61,60 @@
             // 
             this.dgvTumSkor.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvTumSkor.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvTumSkor.Location = new System.Drawing.Point(374, 52);
+            this.dgvTumSkor.Location = new System.Drawing.Point(331, 68);
+            this.dgvTumSkor.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.dgvTumSkor.Name = "dgvTumSkor";
             this.dgvTumSkor.ReadOnly = true;
             this.dgvTumSkor.RowHeadersWidth = 62;
             this.dgvTumSkor.RowTemplate.Height = 28;
-            this.dgvTumSkor.Size = new System.Drawing.Size(414, 300);
+            this.dgvTumSkor.Size = new System.Drawing.Size(368, 240);
             this.dgvTumSkor.TabIndex = 1;
             // 
             // lblOzet
             // 
             this.lblOzet.AutoSize = true;
-            this.lblOzet.Location = new System.Drawing.Point(28, 9);
+            this.lblOzet.Location = new System.Drawing.Point(30, 9);
             this.lblOzet.Name = "lblOzet";
-            this.lblOzet.Size = new System.Drawing.Size(267, 20);
+            this.lblOzet.Size = new System.Drawing.Size(232, 16);
             this.lblOzet.TabIndex = 2;
-            this.lblOzet.Text = "Toplam Oyun: 0 | En Yüksek Puan: 0";
+            this.lblOzet.Text = "Player:|Total Games: 0 | High Score: 0";
             // 
             // btnRaporuKaydet
             // 
-            this.btnRaporuKaydet.Location = new System.Drawing.Point(85, 381);
+            this.btnRaporuKaydet.Location = new System.Drawing.Point(57, 313);
+            this.btnRaporuKaydet.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnRaporuKaydet.Name = "btnRaporuKaydet";
-            this.btnRaporuKaydet.Size = new System.Drawing.Size(149, 45);
+            this.btnRaporuKaydet.Size = new System.Drawing.Size(132, 36);
             this.btnRaporuKaydet.TabIndex = 3;
-            this.btnRaporuKaydet.Text = "Raporu Kaydet";
+            this.btnRaporuKaydet.Text = "Save Report";
             this.btnRaporuKaydet.UseVisualStyleBackColor = true;
-            this.btnRaporuKaydet.Click += new System.EventHandler(this.btnRaporuKaydet_Click);
+            this.btnRaporuKaydet.Click += new System.EventHandler(this.btnSaveReport_Click);
             // 
             // btnKapat
             // 
-            this.btnKapat.Location = new System.Drawing.Point(417, 380);
+            this.btnKapat.Location = new System.Drawing.Point(396, 312);
+            this.btnKapat.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnKapat.Name = "btnKapat";
-            this.btnKapat.Size = new System.Drawing.Size(145, 46);
+            this.btnKapat.Size = new System.Drawing.Size(129, 37);
             this.btnKapat.TabIndex = 4;
-            this.btnKapat.Text = "Kapat";
+            this.btnKapat.Text = "Close";
             this.btnKapat.UseVisualStyleBackColor = true;
-            this.btnKapat.Click += new System.EventHandler(this.btnKapat_Click);
+            this.btnKapat.Click += new System.EventHandler(this.btnClose_Click);
             // 
             // FrmIstatistik
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(711, 360);
             this.Controls.Add(this.btnKapat);
             this.Controls.Add(this.btnRaporuKaydet);
             this.Controls.Add(this.lblOzet);
             this.Controls.Add(this.dgvTumSkor);
             this.Controls.Add(this.chartSkor);
+            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Name = "FrmIstatistik";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Kod Kaşifi - Skorlar ve Grafik Analizi";
+            this.Text = "Code Explorer - Scores and Chart Analysis";
             this.Load += new System.EventHandler(this.FrmIstatistik_Load);
             ((System.ComponentModel.ISupportInitialize)(this.chartSkor)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvTumSkor)).EndInit();

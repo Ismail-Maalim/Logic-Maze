@@ -17,7 +17,7 @@ namespace Logic_Maze
         {
             public static string ConnectionString = "Data Source=logic_maze.db";
            
-            public static void Hazirla()
+            public static void Initialize()
             {
                 if(!File.Exists("logic_maze.db"))
                 {
