@@ -9,6 +9,7 @@ namespace Logic_Maze
         public FrmAnaMenu()
         {
             InitializeComponent();
+            FormClosed += (s, e) => Application.Exit();
         }
 
         private void FrmAnaMenu_Load(object sender, EventArgs e)
@@ -79,10 +80,7 @@ namespace Logic_Maze
             Database.KullaniciId = 0;
             Database.KullaniciAdi = null;
 
-            // Dispose of the main menu form properly
-            this.Dispose();
-            // Show the login form - a new instance will be created
-            // The old instance is disposed so it won't appear during gameplay
+            Application.Restart();
         }
     }   
 }

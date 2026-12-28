@@ -11,6 +11,7 @@ namespace Logic_Maze
         public FrmIstatistik()
         {
             InitializeComponent();
+            FormClosed += (s, e) => Application.Exit();
         }
 
         private void FrmIstatistik_Load(object sender, EventArgs e)

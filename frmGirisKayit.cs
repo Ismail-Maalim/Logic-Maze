@@ -10,6 +10,7 @@ namespace Logic_Maze
         public frmGirisKayit()
         {
             InitializeComponent();
+            FormClosed += (s, e) => Application.Exit();
         }
 
         private void frmGirisKayit_Load(object sender, EventArgs e)
