@@ -33,6 +33,7 @@ namespace Logic_Maze
         {
             InitializeComponent();
             aktifSeviye = baslangicSeviyesi;
+            FormClosed += (s, e) => Application.Exit();
         }
 
         private void FrmOyun_Load(object sender, EventArgs e)
