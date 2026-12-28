@@ -87,6 +87,7 @@ namespace Logic_Maze
                 new FrmAnaMenu().Show();
                 this.Hide();
                 MessageBox.Show("Welcome, " + Database.KullaniciAdi + "!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                this.Close();
             }
             else
             {
