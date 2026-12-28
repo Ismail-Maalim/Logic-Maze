@@ -19,7 +19,7 @@ namespace Logic_Maze
         private int puan, bolumBasiPuan;
         private int robotSatir, robotSutun, robotYon;
         private int adimIndex;
-        private int hedefKomut, kalanAltin;
+        private int kalanAltin;
         private bool oyunBitti;
 
         private List<int> adimlar;
@@ -125,7 +125,6 @@ namespace Logic_Maze
             }
 
             string[] satirlar = File.ReadAllLines(yol);
-            hedefKomut = int.Parse(satirlar[0].Split('=')[1]);
             kalanAltin = 0;
 
             for (int r = 0; r < BOYUT; r++)
@@ -190,7 +189,7 @@ namespace Logic_Maze
 
         public void UpdateInfo()
         {
-            lblBilgi.Text = $"Player: {Database.KullaniciAdi} | Level: {aktifSeviye} | Score: {puan} | Target: {hedefKomut} commands";
+            lblBilgi.Text = $"Player: {Database.KullaniciAdi} | Level: {aktifSeviye} | Score: {puan}";
         }
 
         // ---------- Command list ----------
@@ -382,8 +381,8 @@ namespace Logic_Maze
             // Yıldız sayısı hesaplaması
             int komutSayisi = lstKomutlar.Items.Cast<object>().Count(k => k.ToString() != SON);
             int yildiz;
-            if (kalanAltin == 0 && komutSayisi <= hedefKomut)
-                yildiz = 3;   // Tüm altın + komut hedefi
+            if (kalanAltin == 0)
+                yildiz = 3;   // Tüm altın toplamındayız
             else if (kalanAltin == 1)
                 yildiz = 2;   // 1 altın kaldı
             else if (kalanAltin == 2)
@@ -394,7 +393,7 @@ namespace Logic_Maze
             SaveScore(yildiz); // Yıldızı kaydet
 
             string sonuc = new string('★', yildiz) + new string('☆', 3 - yildiz) +
-                           $"\nCommands: {komutSayisi} / Target: {hedefKomut}\nGold remaining: {kalanAltin}";
+                           $"\nCommands: {komutSayisi}\nGold remaining: {kalanAltin}";
 
             if (File.Exists(GetLevelPath(aktifSeviye + 1)))
             {
