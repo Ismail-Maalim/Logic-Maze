@@ -41,6 +41,7 @@ namespace Logic_Maze
                             Seviye INTEGER NOT NULL, 
                             Puan INTEGER NOT NULL,
                             HamleSayisi INTEGER NOT NULL,
+                            Yildiz INTEGER NOT NULL DEFAULT 0,
                             Tarih DATETIME DEFAULT CURRENT_TIMESTAMP,
                             FOREIGN KEY (KullaniciId) REFERENCES Kullanicilar(Id)
                         );";

@@ -377,10 +377,21 @@ namespace Logic_Maze
             puan += 100;
             RenderMap();
             UpdateInfo();
-            SaveScore();
 
+            // Yıldız sayısı hesaplaması
             int komutSayisi = lstKomutlar.Items.Cast<object>().Count(k => k.ToString() != SON);
-            int yildiz = 1 + (kalanAltin == 0 ? 1 : 0) + (komutSayisi <= hedefKomut ? 1 : 0);
+            int yildiz;
+            if (kalanAltin == 0 && komutSayisi <= hedefKomut)
+                yildiz = 3;   // Tüm altın + komut hedefi
+            else if (kalanAltin == 1)
+                yildiz = 2;   // 1 altın kaldı
+            else if (kalanAltin == 2)
+                yildiz = 1;   // 2 altın kaldı
+            else
+                yildiz = 0;   // 3+ altın kaldı veya failed
+
+            SaveScore(yildiz); // Yıldızı kaydet
+
             string sonuc = new string('★', yildiz) + new string('☆', 3 - yildiz) +
                            $"\nCommands: {komutSayisi} / Target: {hedefKomut}\nGold remaining: {kalanAltin}";
 
@@ -401,9 +412,9 @@ namespace Logic_Maze
             }
         }
 
-        private void SaveScore()
+        private void SaveScore(int yildiz = 0)
         {
-            VeriErisim.AddScore(Database.KullaniciId, aktifSeviye, puan, adimIndex);
+            VeriErisim.AddScore(Database.KullaniciId, aktifSeviye, puan, adimIndex, yildiz);
         }
 
         // ---------- Menu ----------
