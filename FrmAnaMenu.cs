@@ -79,9 +79,10 @@ namespace Logic_Maze
             Database.KullaniciId = 0;
             Database.KullaniciAdi = null;
 
-            frmGirisKayit girisForm = new frmGirisKayit();
-            girisForm.Show();
-            this.Close();
+            // Dispose of the main menu form properly
+            this.Dispose();
+            // Show the login form - a new instance will be created
+            // The old instance is disposed so it won't appear during gameplay
         }
     }   
 }

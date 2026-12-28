@@ -86,8 +86,9 @@ namespace Logic_Maze
             {
                 new FrmAnaMenu().Show();
                 this.Hide();
+                // this.Close(); - Commented out to prevent form from being closed unexpectedly
+                // The form will be disposed when the application exits
                 MessageBox.Show("Welcome, " + Database.KullaniciAdi + "!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                this.Close();
             }
             else
             {
