@@ -75,7 +75,7 @@
             this.pnlLabirent.Location = new System.Drawing.Point(11, 160);
             this.pnlLabirent.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.pnlLabirent.Name = "pnlLabirent";
-            this.pnlLabirent.Size = new System.Drawing.Size(720, 799);
+            this.pnlLabirent.Size = new System.Drawing.Size(560, 560);
             this.pnlLabirent.TabIndex = 0;
             // 
             // lblYon
@@ -381,7 +381,7 @@
             // nudRepeat
             // 
             this.nudRepeat.BackColor = System.Drawing.SystemColors.Info;
-            this.nudRepeat.Location = new System.Drawing.Point(871, 785);
+            this.nudRepeat.Location = new System.Drawing.Point(988, 500);
             this.nudRepeat.Maximum = new decimal(new int[] {
             9,
             0,
@@ -404,7 +404,7 @@
             // btnRepeat
             // 
             this.btnRepeat.BackColor = System.Drawing.Color.LightCoral;
-            this.btnRepeat.Location = new System.Drawing.Point(835, 847);
+            this.btnRepeat.Location = new System.Drawing.Point(988, 535);
             this.btnRepeat.Name = "btnRepeat";
             this.btnRepeat.Size = new System.Drawing.Size(111, 56);
             this.btnRepeat.TabIndex = 24;
@@ -415,7 +415,7 @@
             // btnEndRepeat
             // 
             this.btnEndRepeat.BackColor = System.Drawing.Color.Maroon;
-            this.btnEndRepeat.Location = new System.Drawing.Point(965, 847);
+            this.btnEndRepeat.Location = new System.Drawing.Point(1105, 535);
             this.btnEndRepeat.Name = "btnEndRepeat";
             this.btnEndRepeat.Size = new System.Drawing.Size(115, 56);
             this.btnEndRepeat.TabIndex = 25;

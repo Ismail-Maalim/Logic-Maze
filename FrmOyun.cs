@@ -475,7 +475,7 @@ namespace Logic_Maze
                 "Guide the robot to the exit.\n\n" +
                 "Loop: Repeat, commands, End Repeat.\n" +
                 "Turn Up / Turn Down: face the robot up or down.\n" +
-                "Stars: exit, all gold, target command count.\n\n" +
+                "Stars: collect more gold to earn more stars.\n\n" +
                 "Keys: ↑ forward, <- -> turn, Delete remove, Esc clear selection,\n" +
                 "F5 run, F10 step by step.",
                 "How to Play?", MessageBoxButtons.OK, MessageBoxIcon.Information);
