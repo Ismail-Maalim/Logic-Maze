@@ -32,6 +32,7 @@ namespace Logic_Maze
         public FrmOyun(int baslangicSeviyesi)
         {
             InitializeComponent();
+            WindowState = FormWindowState.Maximized;
             aktifSeviye = baslangicSeviyesi;
             FormClosed += (s, e) => Application.Exit();
         }
