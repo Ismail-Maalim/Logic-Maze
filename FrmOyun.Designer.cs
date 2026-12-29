@@ -410,6 +410,7 @@
             this.btnRepeat.TabIndex = 24;
             this.btnRepeat.Text = "Repeat Commands";
             this.btnRepeat.UseVisualStyleBackColor = false;
+            this.btnRepeat.Click += new System.EventHandler(this.btnRepeat_Click);
             // 
             // btnEndRepeat
             // 
@@ -420,6 +421,7 @@
             this.btnEndRepeat.TabIndex = 25;
             this.btnEndRepeat.Text = "End of Repeat";
             this.btnEndRepeat.UseVisualStyleBackColor = false;
+            this.btnEndRepeat.Click += new System.EventHandler(this.btnEndRepeat_Click);
             // 
             // FrmOyun
             // 
