@@ -61,7 +61,7 @@ namespace Logic_Maze
         {
             bool programVar = adimlar != null;
             bool duzenle = !programVar && !oyunBitti;
-            foreach (Control k in new Control[] { btnIleri, btnSolaDon, btnSagDon, btnUp, btnDown, btnGeriAl })
+            foreach (Control k in new Control[] { btnIleri, btnSolaDon, btnSagDon, btnUp, btnDown, btnGeriAl, btnRepeat, btnEndRepeat })
                 k.Enabled = duzenle;
             mnuTemizle.Enabled = mnuKaydet.Enabled = mnuYukle.Enabled = duzenle;
             mnuCalistir.Enabled = btnAdim.Enabled = !tmrYurutucu.Enabled && !oyunBitti;
@@ -72,6 +72,11 @@ namespace Logic_Maze
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (keyData == Keys.F5)
+            {
+                if (mnuCalistir.Enabled) RunProgram();
+                return true;
+            }
             if (!trk_hiz.ContainsFocus)
             {
                 Button b = null;
@@ -236,6 +241,13 @@ namespace Logic_Maze
         private void btnTurnRight_Click(object sender, EventArgs e)   => AddCommand(SAG);
         private void btnUp_Click(object sender, EventArgs e)        => AddCommand(YUKARI);
         private void btnDown_Click(object sender, EventArgs e)      => AddCommand(ASAGI);
+        private void btnRepeat_Click(object sender, EventArgs e)
+        {
+            // Get the repeat count from the NumericUpDown control
+            int count = (int)nudRepeat.Value;
+            AddCommand(TEKRAR + count);
+        }
+        private void btnEndRepeat_Click(object sender, EventArgs e) => AddCommand(SON);
         private void mnuClear_Click(object sender, EventArgs e)
         {
             lstKomutlar.Items.Clear();

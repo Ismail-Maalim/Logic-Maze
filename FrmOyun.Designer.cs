@@ -59,19 +59,23 @@
             this.btnUp = new System.Windows.Forms.Button();
             this.btnDown = new System.Windows.Forms.Button();
             this.btnRemove = new System.Windows.Forms.Button();
+            this.nudRepeat = new System.Windows.Forms.NumericUpDown();
+            this.btnRepeat = new System.Windows.Forms.Button();
+            this.btnEndRepeat = new System.Windows.Forms.Button();
             this.pnlLabirent.SuspendLayout();
             this.menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.trk_hiz)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudRepeat)).BeginInit();
             this.SuspendLayout();
             // 
             // pnlLabirent
             // 
             this.pnlLabirent.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D;
             this.pnlLabirent.Controls.Add(this.lblYon);
-            this.pnlLabirent.Location = new System.Drawing.Point(10, 128);
+            this.pnlLabirent.Location = new System.Drawing.Point(11, 160);
             this.pnlLabirent.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.pnlLabirent.Name = "pnlLabirent";
-            this.pnlLabirent.Size = new System.Drawing.Size(640, 640);
+            this.pnlLabirent.Size = new System.Drawing.Size(720, 799);
             this.pnlLabirent.TabIndex = 0;
             // 
             // lblYon
@@ -81,7 +85,7 @@
             this.lblYon.Font = new System.Drawing.Font("Arial", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.lblYon.Location = new System.Drawing.Point(0, 0);
             this.lblYon.Name = "lblYon";
-            this.lblYon.Size = new System.Drawing.Size(636, 636);
+            this.lblYon.Size = new System.Drawing.Size(716, 795);
             this.lblYon.TabIndex = 18;
             this.lblYon.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
@@ -90,10 +94,10 @@
             this.lstKomutlar.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.lstKomutlar.FormattingEnabled = true;
             this.lstKomutlar.ItemHeight = 20;
-            this.lstKomutlar.Location = new System.Drawing.Point(878, 62);
+            this.lstKomutlar.Location = new System.Drawing.Point(988, 78);
             this.lstKomutlar.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.lstKomutlar.Name = "lstKomutlar";
-            this.lstKomutlar.Size = new System.Drawing.Size(208, 324);
+            this.lstKomutlar.Size = new System.Drawing.Size(234, 404);
             this.lstKomutlar.TabIndex = 1;
             this.lstKomutlar.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.lstKomutlar_DrawItem);
             this.lstKomutlar.SelectedIndexChanged += new System.EventHandler(this.lstKomutlar_SelectedIndexChanged);
@@ -101,19 +105,19 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(880, 44);
+            this.label1.Location = new System.Drawing.Point(990, 55);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(135, 16);
+            this.label1.Size = new System.Drawing.Size(161, 20);
             this.label1.TabIndex = 2;
             this.label1.Text = "Algorithm Commands";
             // 
             // btnIleri
             // 
             this.btnIleri.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.btnIleri.Location = new System.Drawing.Point(774, 62);
+            this.btnIleri.Location = new System.Drawing.Point(871, 78);
             this.btnIleri.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnIleri.Name = "btnIleri";
-            this.btnIleri.Size = new System.Drawing.Size(95, 27);
+            this.btnIleri.Size = new System.Drawing.Size(107, 34);
             this.btnIleri.TabIndex = 3;
             this.btnIleri.Text = "⬆ Forward";
             this.btnIleri.UseVisualStyleBackColor = false;
@@ -122,10 +126,10 @@
             // btnSolaDon
             // 
             this.btnSolaDon.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.btnSolaDon.Location = new System.Drawing.Point(774, 93);
+            this.btnSolaDon.Location = new System.Drawing.Point(871, 116);
             this.btnSolaDon.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnSolaDon.Name = "btnSolaDon";
-            this.btnSolaDon.Size = new System.Drawing.Size(95, 34);
+            this.btnSolaDon.Size = new System.Drawing.Size(107, 42);
             this.btnSolaDon.TabIndex = 4;
             this.btnSolaDon.Text = "⟲ Turn Left";
             this.btnSolaDon.UseVisualStyleBackColor = false;
@@ -134,10 +138,10 @@
             // btnSagDon
             // 
             this.btnSagDon.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.btnSagDon.Location = new System.Drawing.Point(774, 131);
+            this.btnSagDon.Location = new System.Drawing.Point(853, 164);
             this.btnSagDon.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.btnSagDon.Name = "btnSagDon";
-            this.btnSagDon.Size = new System.Drawing.Size(98, 30);
+            this.btnSagDon.Size = new System.Drawing.Size(128, 49);
             this.btnSagDon.TabIndex = 5;
             this.btnSagDon.Text = "⟳ Turn Right";
             this.btnSagDon.UseVisualStyleBackColor = false;
@@ -149,9 +153,9 @@
             this.lblBilgi.BackColor = System.Drawing.SystemColors.ControlLightLight;
             this.lblBilgi.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(162)));
             this.lblBilgi.ForeColor = System.Drawing.Color.DarkSlateGray;
-            this.lblBilgi.Location = new System.Drawing.Point(5, 86);
+            this.lblBilgi.Location = new System.Drawing.Point(6, 108);
             this.lblBilgi.Name = "lblBilgi";
-            this.lblBilgi.Size = new System.Drawing.Size(292, 28);
+            this.lblBilgi.Size = new System.Drawing.Size(351, 32);
             this.lblBilgi.TabIndex = 8;
             this.lblBilgi.Text = "Player: --- | Level: 1 | Score: 0";
             // 
@@ -162,6 +166,7 @@
             // 
             // menuStrip1
             // 
+            this.menuStrip1.GripMargin = new System.Windows.Forms.Padding(2, 2, 0, 2);
             this.menuStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.mnuOyun,
@@ -169,7 +174,8 @@
             this.mnuYardim});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(1086, 28);
+            this.menuStrip1.Padding = new System.Windows.Forms.Padding(7, 2, 0, 2);
+            this.menuStrip1.Size = new System.Drawing.Size(1222, 33);
             this.menuStrip1.TabIndex = 12;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -181,7 +187,7 @@
             this.mnuAnaMenu,
             this.mnuYeniLabirent});
             this.mnuOyun.Name = "mnuOyun";
-            this.mnuOyun.Size = new System.Drawing.Size(62, 24);
+            this.mnuOyun.Size = new System.Drawing.Size(74, 29);
             this.mnuOyun.Text = "Game";
             this.mnuOyun.Click += new System.EventHandler(this.mnuGame_Click);
             // 
@@ -189,7 +195,7 @@
             // 
             this.mnuCalistir.BackColor = System.Drawing.Color.ForestGreen;
             this.mnuCalistir.Name = "mnuCalistir";
-            this.mnuCalistir.Size = new System.Drawing.Size(236, 26);
+            this.mnuCalistir.Size = new System.Drawing.Size(287, 34);
             this.mnuCalistir.Text = "▶ Run Code";
             this.mnuCalistir.Click += new System.EventHandler(this.mnuRun_Click);
             // 
@@ -197,7 +203,7 @@
             // 
             this.mnuTemizle.BackColor = System.Drawing.Color.Red;
             this.mnuTemizle.Name = "mnuTemizle";
-            this.mnuTemizle.Size = new System.Drawing.Size(236, 26);
+            this.mnuTemizle.Size = new System.Drawing.Size(287, 34);
             this.mnuTemizle.Text = "❌ Clear";
             this.mnuTemizle.Click += new System.EventHandler(this.mnuClear_Click);
             // 
@@ -205,14 +211,14 @@
             // 
             this.mnuAnaMenu.BackColor = System.Drawing.SystemColors.GrayText;
             this.mnuAnaMenu.Name = "mnuAnaMenu";
-            this.mnuAnaMenu.Size = new System.Drawing.Size(236, 26);
+            this.mnuAnaMenu.Size = new System.Drawing.Size(287, 34);
             this.mnuAnaMenu.Text = "↩ Back to Main Menu";
             this.mnuAnaMenu.Click += new System.EventHandler(this.mnuMainMenu_Click);
             // 
             // mnuYeniLabirent
             // 
             this.mnuYeniLabirent.Name = "mnuYeniLabirent";
-            this.mnuYeniLabirent.Size = new System.Drawing.Size(236, 26);
+            this.mnuYeniLabirent.Size = new System.Drawing.Size(287, 34);
             this.mnuYeniLabirent.Text = "🔄 Restart Game";
             this.mnuYeniLabirent.Click += new System.EventHandler(this.mnuNewMaze_Click);
             // 
@@ -222,20 +228,20 @@
             this.mnuKaydet,
             this.mnuYukle});
             this.mnuDosya.Name = "mnuDosya";
-            this.mnuDosya.Size = new System.Drawing.Size(123, 24);
+            this.mnuDosya.Size = new System.Drawing.Size(147, 29);
             this.mnuDosya.Text = "File Operations";
             // 
             // mnuKaydet
             // 
             this.mnuKaydet.Name = "mnuKaydet";
-            this.mnuKaydet.Size = new System.Drawing.Size(184, 26);
+            this.mnuKaydet.Size = new System.Drawing.Size(222, 34);
             this.mnuKaydet.Text = "💾 Save (.txt)";
             this.mnuKaydet.Click += new System.EventHandler(this.mnuSave_Click);
             // 
             // mnuYukle
             // 
             this.mnuYukle.Name = "mnuYukle";
-            this.mnuYukle.Size = new System.Drawing.Size(184, 26);
+            this.mnuYukle.Size = new System.Drawing.Size(222, 34);
             this.mnuYukle.Text = "📂 Load (.txt)";
             this.mnuYukle.Click += new System.EventHandler(this.mnuLoad_Click);
             // 
@@ -244,22 +250,23 @@
             this.mnuYardim.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.mnuNasılOynanır});
             this.mnuYardim.Name = "mnuYardim";
-            this.mnuYardim.Size = new System.Drawing.Size(55, 24);
+            this.mnuYardim.Size = new System.Drawing.Size(65, 29);
             this.mnuYardim.Text = "Help";
             // 
             // mnuNasılOynanır
             // 
             this.mnuNasılOynanır.Name = "mnuNasılOynanır";
-            this.mnuNasılOynanır.Size = new System.Drawing.Size(204, 26);
+            this.mnuNasılOynanır.Size = new System.Drawing.Size(248, 34);
             this.mnuNasılOynanır.Text = "❓ How to Play?";
             this.mnuNasılOynanır.Click += new System.EventHandler(this.mnuHowToPlay_Click);
             // 
             // btnGeriAl
             // 
             this.btnGeriAl.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.btnGeriAl.Location = new System.Drawing.Point(777, 247);
+            this.btnGeriAl.Location = new System.Drawing.Point(874, 309);
+            this.btnGeriAl.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnGeriAl.Name = "btnGeriAl";
-            this.btnGeriAl.Size = new System.Drawing.Size(95, 30);
+            this.btnGeriAl.Size = new System.Drawing.Size(107, 38);
             this.btnGeriAl.TabIndex = 13;
             this.btnGeriAl.Text = "Undo";
             this.btnGeriAl.UseVisualStyleBackColor = false;
@@ -269,9 +276,10 @@
             // 
             this.btn_durdur.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.btn_durdur.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
-            this.btn_durdur.Location = new System.Drawing.Point(777, 356);
+            this.btn_durdur.Location = new System.Drawing.Point(874, 445);
+            this.btn_durdur.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btn_durdur.Name = "btn_durdur";
-            this.btn_durdur.Size = new System.Drawing.Size(95, 30);
+            this.btn_durdur.Size = new System.Drawing.Size(107, 38);
             this.btn_durdur.TabIndex = 14;
             this.btn_durdur.Text = "Stop";
             this.btn_durdur.UseVisualStyleBackColor = false;
@@ -279,11 +287,12 @@
             // 
             // trk_hiz
             // 
-            this.trk_hiz.Location = new System.Drawing.Point(728, 480);
+            this.trk_hiz.Location = new System.Drawing.Point(819, 600);
+            this.trk_hiz.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.trk_hiz.Maximum = 5;
             this.trk_hiz.Minimum = 1;
             this.trk_hiz.Name = "trk_hiz";
-            this.trk_hiz.Size = new System.Drawing.Size(220, 56);
+            this.trk_hiz.Size = new System.Drawing.Size(248, 69);
             this.trk_hiz.TabIndex = 15;
             this.trk_hiz.Value = 3;
             this.trk_hiz.ValueChanged += new System.EventHandler(this.trkSpeed_ValueChanged);
@@ -292,9 +301,9 @@
             // 
             this.lbl_hiz.AutoSize = true;
             this.lbl_hiz.ForeColor = System.Drawing.Color.Maroon;
-            this.lbl_hiz.Location = new System.Drawing.Point(739, 449);
+            this.lbl_hiz.Location = new System.Drawing.Point(831, 561);
             this.lbl_hiz.Name = "lbl_hiz";
-            this.lbl_hiz.Size = new System.Drawing.Size(51, 16);
+            this.lbl_hiz.Size = new System.Drawing.Size(60, 20);
             this.lbl_hiz.TabIndex = 16;
             this.lbl_hiz.Text = "Speed:";
             // 
@@ -302,9 +311,10 @@
             // 
             this.btnAdim.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.btnAdim.ForeColor = System.Drawing.SystemColors.ActiveCaptionText;
-            this.btnAdim.Location = new System.Drawing.Point(777, 320);
+            this.btnAdim.Location = new System.Drawing.Point(874, 400);
+            this.btnAdim.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnAdim.Name = "btnAdim";
-            this.btnAdim.Size = new System.Drawing.Size(95, 30);
+            this.btnAdim.Size = new System.Drawing.Size(107, 38);
             this.btnAdim.TabIndex = 17;
             this.btnAdim.Text = "Step";
             this.btnAdim.UseVisualStyleBackColor = false;
@@ -313,18 +323,19 @@
             // lblHiz
             // 
             this.lblHiz.AutoSize = true;
-            this.lblHiz.Location = new System.Drawing.Point(755, 535);
+            this.lblHiz.Location = new System.Drawing.Point(849, 669);
             this.lblHiz.Name = "lblHiz";
-            this.lblHiz.Size = new System.Drawing.Size(51, 16);
+            this.lblHiz.Size = new System.Drawing.Size(60, 20);
             this.lblHiz.TabIndex = 18;
             this.lblHiz.Text = "Speed:";
             // 
             // btnRedo
             // 
             this.btnRedo.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.btnRedo.Location = new System.Drawing.Point(777, 283);
+            this.btnRedo.Location = new System.Drawing.Point(874, 354);
+            this.btnRedo.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnRedo.Name = "btnRedo";
-            this.btnRedo.Size = new System.Drawing.Size(95, 31);
+            this.btnRedo.Size = new System.Drawing.Size(107, 39);
             this.btnRedo.TabIndex = 19;
             this.btnRedo.Text = "Redo";
             this.btnRedo.UseVisualStyleBackColor = false;
@@ -333,9 +344,10 @@
             // btnUp
             // 
             this.btnUp.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.btnUp.Location = new System.Drawing.Point(774, 175);
+            this.btnUp.Location = new System.Drawing.Point(871, 219);
+            this.btnUp.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnUp.Name = "btnUp";
-            this.btnUp.Size = new System.Drawing.Size(95, 30);
+            this.btnUp.Size = new System.Drawing.Size(107, 38);
             this.btnUp.TabIndex = 20;
             this.btnUp.Text = "Turn Up";
             this.btnUp.UseVisualStyleBackColor = false;
@@ -344,9 +356,10 @@
             // btnDown
             // 
             this.btnDown.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.btnDown.Location = new System.Drawing.Point(774, 211);
+            this.btnDown.Location = new System.Drawing.Point(871, 264);
+            this.btnDown.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnDown.Name = "btnDown";
-            this.btnDown.Size = new System.Drawing.Size(95, 30);
+            this.btnDown.Size = new System.Drawing.Size(107, 38);
             this.btnDown.TabIndex = 21;
             this.btnDown.Text = "Turn Down";
             this.btnDown.UseVisualStyleBackColor = false;
@@ -356,19 +369,66 @@
             // 
             this.btnRemove.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.btnRemove.Enabled = false;
-            this.btnRemove.Location = new System.Drawing.Point(878, 391);
+            this.btnRemove.Location = new System.Drawing.Point(874, 491);
+            this.btnRemove.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnRemove.Name = "btnRemove";
-            this.btnRemove.Size = new System.Drawing.Size(95, 30);
+            this.btnRemove.Size = new System.Drawing.Size(107, 38);
             this.btnRemove.TabIndex = 22;
             this.btnRemove.Text = "Remove";
             this.btnRemove.UseVisualStyleBackColor = false;
             this.btnRemove.Click += new System.EventHandler(this.btnRemove_Click);
             // 
+            // nudRepeat
+            // 
+            this.nudRepeat.BackColor = System.Drawing.SystemColors.Info;
+            this.nudRepeat.Location = new System.Drawing.Point(871, 785);
+            this.nudRepeat.Maximum = new decimal(new int[] {
+            9,
+            0,
+            0,
+            0});
+            this.nudRepeat.Minimum = new decimal(new int[] {
+            2,
+            0,
+            0,
+            0});
+            this.nudRepeat.Name = "nudRepeat";
+            this.nudRepeat.Size = new System.Drawing.Size(120, 26);
+            this.nudRepeat.TabIndex = 23;
+            this.nudRepeat.Value = new decimal(new int[] {
+            3,
+            0,
+            0,
+            0});
+            // 
+            // btnRepeat
+            // 
+            this.btnRepeat.BackColor = System.Drawing.Color.LightCoral;
+            this.btnRepeat.Location = new System.Drawing.Point(835, 847);
+            this.btnRepeat.Name = "btnRepeat";
+            this.btnRepeat.Size = new System.Drawing.Size(111, 56);
+            this.btnRepeat.TabIndex = 24;
+            this.btnRepeat.Text = "Repeat Commands";
+            this.btnRepeat.UseVisualStyleBackColor = false;
+            // 
+            // btnEndRepeat
+            // 
+            this.btnEndRepeat.BackColor = System.Drawing.Color.Maroon;
+            this.btnEndRepeat.Location = new System.Drawing.Point(965, 847);
+            this.btnEndRepeat.Name = "btnEndRepeat";
+            this.btnEndRepeat.Size = new System.Drawing.Size(115, 56);
+            this.btnEndRepeat.TabIndex = 25;
+            this.btnEndRepeat.Text = "End of Repeat";
+            this.btnEndRepeat.UseVisualStyleBackColor = false;
+            // 
             // FrmOyun
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1086, 780);
+            this.ClientSize = new System.Drawing.Size(1222, 975);
+            this.Controls.Add(this.btnEndRepeat);
+            this.Controls.Add(this.btnRepeat);
+            this.Controls.Add(this.nudRepeat);
             this.Controls.Add(this.btnRemove);
             this.Controls.Add(this.btnDown);
             this.Controls.Add(this.btnUp);
@@ -397,6 +457,7 @@
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.trk_hiz)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.nudRepeat)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -434,5 +495,8 @@
         private System.Windows.Forms.Button btnUp;
         private System.Windows.Forms.Button btnDown;
         private System.Windows.Forms.Button btnRemove;
+        private System.Windows.Forms.NumericUpDown nudRepeat;
+        private System.Windows.Forms.Button btnRepeat;
+        private System.Windows.Forms.Button btnEndRepeat;
     }
 }
