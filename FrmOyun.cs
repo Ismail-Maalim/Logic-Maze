@@ -9,17 +9,17 @@ namespace Logic_Maze
 {
     public partial class FrmOyun : Form
     {
-        private const string ILERI = "FORWARD", SOL = "TURN LEFT", SAG = "TURN RIGHT";
-        private const string YUKARI = "TURN UP", ASAGI = "TURN DOWN";
-        private const string TEKRAR = "REPEAT ", SON = "END REPEAT";
+        private const string FORWARD = "FORWARD", LEFT = "TURN LEFT", RIGHT = "TURN RIGHT";
+        private const string UP = "TURN UP", DOWN = "TURN DOWN";
+        private const string REPEAT = "REPEAT ", END_REPEAT = "END REPEAT";
         private const int AZAMI_ADIM = 500;
         private const int BOYUT = 10;
 
-        private int aktifSeviye;
-        private int puan, bolumBasiPuan;
+        private int activeLevel;
+        private int score, bolumBasiPuan;
         private int robotSatir, robotSutun, robotYon;
-        private int adimIndex;
-        private int kalanAltin;
+        private int stepIndex;
+        private int remainingGold;
         private bool oyunBitti;
 
         private List<int> adimlar;
@@ -33,7 +33,7 @@ namespace Logic_Maze
         {
             InitializeComponent();
             WindowState = FormWindowState.Maximized;
-            aktifSeviye = baslangicSeviyesi;
+            activeLevel = baslangicSeviyesi;
             FormClosed += (s, e) => Application.Exit();
         }
 
@@ -42,7 +42,7 @@ namespace Logic_Maze
             LoadImages();
             BuildGrid();
             SetSpeed();
-            LoadLevel(aktifSeviye);
+            LoadLevel(activeLevel);
         }
 
         // ---------- UI ----------
@@ -56,7 +56,7 @@ namespace Logic_Maze
 
         private void trkSpeed_ValueChanged(object sender, EventArgs e) => SetSpeed();
         private void btnStep_Click(object sender, EventArgs e) => RunSingleStep();
-        private void btnStop_Click(object sender, EventArgs e) => LoadLevel(aktifSeviye);
+        private void btnStop_Click(object sender, EventArgs e) => LoadLevel(activeLevel);
 
         private void UpdateControls()
         {
@@ -120,8 +120,8 @@ namespace Logic_Maze
             tmrYurutucu.Stop();
             adimlar = null;
             oyunBitti = false;
-            aktifSeviye = seviye;
-            puan = bolumBasiPuan;
+            activeLevel = seviye;
+            score = bolumBasiPuan;
 
             string yol = GetLevelPath(seviye);
             if (!File.Exists(yol))
@@ -131,14 +131,14 @@ namespace Logic_Maze
             }
 
             string[] satirlar = File.ReadAllLines(yol);
-            kalanAltin = 0;
+            remainingGold = 0;
 
             for (int r = 0; r < BOYUT; r++)
                 for (int c = 0; c < BOYUT; c++)
                 {
                     char h = satirlar[r + 1][c];
                     if (h == 'R') { robotSatir = r; robotSutun = c; h = '.'; }
-                    if (h == 'A') kalanAltin++;
+                    if (h == 'A') remainingGold++;
                     harita[r, c] = h;
                 }
             robotYon = 1;
@@ -195,7 +195,7 @@ namespace Logic_Maze
 
         public void UpdateInfo()
         {
-            lblBilgi.Text = $"Player: {Database.KullaniciAdi} | Level: {aktifSeviye} | Score: {puan}";
+            lblBilgi.Text = $"Player: {Database.KullaniciAdi} | Level: {activeLevel} | Score: {score}";
         }
 
         // ---------- Command list ----------
@@ -237,18 +237,18 @@ namespace Logic_Maze
             UpdateControls();
         }
 
-        private void btnForward_Click(object sender, EventArgs e)   => AddCommand(ILERI);
-        private void btnTurnLeft_Click(object sender, EventArgs e)  => AddCommand(SOL);
-        private void btnTurnRight_Click(object sender, EventArgs e)   => AddCommand(SAG);
-        private void btnUp_Click(object sender, EventArgs e)        => AddCommand(YUKARI);
-        private void btnDown_Click(object sender, EventArgs e)      => AddCommand(ASAGI);
+        private void btnForward_Click(object sender, EventArgs e)   => AddCommand(FORWARD);
+        private void btnTurnLeft_Click(object sender, EventArgs e)  => AddCommand(LEFT);
+        private void btnTurnRight_Click(object sender, EventArgs e)   => AddCommand(RIGHT);
+        private void btnUp_Click(object sender, EventArgs e)        => AddCommand(UP);
+        private void btnDown_Click(object sender, EventArgs e)      => AddCommand(DOWN);
         private void btnRepeat_Click(object sender, EventArgs e)
         {
             // Get the repeat count from the NumericUpDown control
             int count = (int)nudRepeat.Value;
-            AddCommand(TEKRAR + count);
+            AddCommand(REPEAT + count);
         }
-        private void btnEndRepeat_Click(object sender, EventArgs e) => AddCommand(SON);
+        private void btnEndRepeat_Click(object sender, EventArgs e) => AddCommand(END_REPEAT);
         private void mnuClear_Click(object sender, EventArgs e)
         {
             lstKomutlar.Items.Clear();
@@ -285,15 +285,15 @@ namespace Logic_Maze
             while (i < lstKomutlar.Items.Count)
             {
                 string komut = lstKomutlar.Items[i].ToString();
-                if (komut == SON)
+                if (komut == END_REPEAT)
                 {
                     if (derinlik == 0) throw new FormatException("Extra END REPEAT found.");
                     return i;
                 }
-                if (komut.StartsWith(TEKRAR))
+                if (komut.StartsWith(REPEAT))
                 {
                     if (derinlik >= 3) throw new FormatException("At most 3 nested repeats are allowed.");
-                    int kez = int.Parse(komut.Substring(TEKRAR.Length));
+                    int kez = int.Parse(komut.Substring(REPEAT.Length));
                     int son = i;
                     for (int k = 0; k < kez; k++)
                         son = ExpandBlock(i + 1, sonuc, derinlik + 1);
@@ -318,7 +318,7 @@ namespace Logic_Maze
             catch (FormatException ex) { MessageBox.Show(ex.Message, "Error"); return false; }
             if (liste.Count == 0) { MessageBox.Show("Please add commands first."); return false; }
             adimlar = liste;
-            adimIndex = 0;
+            stepIndex = 0;
             return true;
         }
 
@@ -341,15 +341,15 @@ namespace Logic_Maze
 
         private void ExecuteStep()
         {
-            int satir = adimlar[adimIndex++];
+            int satir = adimlar[stepIndex++];
             lstKomutlar.SelectedIndex = satir;
             string komut = lstKomutlar.Items[satir].ToString();
 
-            if      (komut == SAG)    robotYon = (robotYon + 1) % 4;
-            else if (komut == SOL)    robotYon = (robotYon + 3) % 4;
-            else if (komut == YUKARI) robotYon = 0;
-            else if (komut == ASAGI)  robotYon = 2;
-            else if (komut == ILERI)
+            if      (komut == RIGHT)    robotYon = (robotYon + 1) % 4;
+            else if (komut == LEFT)    robotYon = (robotYon + 3) % 4;
+            else if (komut == UP) robotYon = 0;
+            else if (komut == DOWN)  robotYon = 2;
+            else if (komut == FORWARD)
             {
                 int r = robotSatir + (robotYon == 0 ? -1 : robotYon == 2 ? 1 : 0);
                 int c = robotSutun + (robotYon == 1 ?  1 : robotYon == 3 ? -1 : 0);
@@ -365,14 +365,14 @@ namespace Logic_Maze
 
                 robotSatir = r; robotSutun = c;
 
-                if (harita[r, c] == 'A') { puan += 50; kalanAltin--; harita[r, c] = '.'; }
+                if (harita[r, c] == 'A') { score += 50; remainingGold--; harita[r, c] = '.'; }
                 else if (harita[r, c] == 'C') { CompleteLevel(); return; }
             }
 
             RenderMap();
             UpdateInfo();
 
-            if (adimIndex >= adimlar.Count)
+            if (stepIndex >= adimlar.Count)
                 HandleFailure("Commands ran out before reaching the exit.");
         }
 
@@ -381,53 +381,53 @@ namespace Logic_Maze
             tmrYurutucu.Stop();
             int satir = lstKomutlar.SelectedIndex;
             MessageBox.Show($"{mesaj}\nError line: {satir + 1}", "Try Again");
-            LoadLevel(aktifSeviye);
+            LoadLevel(activeLevel);
         }
 
         private void CompleteLevel()
         {
             tmrYurutucu.Stop();
-            puan += 100;
+            score += 100;
             RenderMap();
             UpdateInfo();
 
             // Yıldız sayısı hesaplaması
-            int komutSayisi = lstKomutlar.Items.Cast<object>().Count(k => k.ToString() != SON);
-            int yildiz;
-            if (kalanAltin == 0)
-                yildiz = 3;   // Tüm altın toplamındayız
-            else if (kalanAltin == 1)
-                yildiz = 2;   // 1 altın kaldı
-            else if (kalanAltin == 2)
-                yildiz = 1;   // 2 altın kaldı
+            int komutSayisi = lstKomutlar.Items.Cast<object>().Count(k => k.ToString() != END_REPEAT);
+            int stars;
+            if (remainingGold == 0)
+                stars = 3;   // Tüm altın toplamındayız
+            else if (remainingGold == 1)
+                stars = 2;   // 1 altın kaldı
+            else if (remainingGold == 2)
+                stars = 1;   // 2 altın kaldı
             else
-                yildiz = 0;   // 3+ altın kaldı veya failed
+                stars = 0;   // 3+ altın kaldı veya failed
 
-            SaveScore(yildiz); // Yıldızı kaydet
+            SaveScore(stars); // Yıldızı kaydet
 
-            string sonuc = new string('★', yildiz) + new string('☆', 3 - yildiz) +
-                           $"\nCommands: {komutSayisi}\nGold remaining: {kalanAltin}";
+            string sonuc = new string('★', stars) + new string('☆', 3 - stars) +
+                           $"\nCommands: {komutSayisi}\nGold remaining: {remainingGold}";
 
-            if (File.Exists(GetLevelPath(aktifSeviye + 1)))
+            if (File.Exists(GetLevelPath(activeLevel + 1)))
             {
                 MessageBox.Show(sonuc, "Level Complete");
                 lstKomutlar.Items.Clear();
                 redoStack.Clear();
-                bolumBasiPuan = puan;
-                LoadLevel(aktifSeviye + 1);
+                bolumBasiPuan = score;
+                LoadLevel(activeLevel + 1);
             }
             else
             {
                 adimlar = null;
                 oyunBitti = true;
                 UpdateControls();
-                MessageBox.Show($"{sonuc}\nYour Score: {puan}", "Game Complete");
+                MessageBox.Show($"{sonuc}\nYour Score: {score}", "Game Complete");
             }
         }
 
-        private void SaveScore(int yildiz = 0)
+        private void SaveScore(int stars = 0)
         {
-            VeriErisim.AddScore(Database.KullaniciId, aktifSeviye, puan, adimIndex, yildiz);
+            VeriErisim.AddScore(Database.KullaniciId, activeLevel, score, stepIndex, stars);
         }
 
         // ---------- Menu ----------
@@ -444,15 +444,15 @@ namespace Logic_Maze
             lstKomutlar.Items.Clear();
             foreach (string s in File.ReadAllLines("komutlar.txt"))
             {
-                bool tekrar = s.StartsWith(TEKRAR) && int.TryParse(s.Substring(TEKRAR.Length), out int n) && n >= 2 && n <= 9;
-                if (s == ILERI || s == SOL || s == SAG || s == YUKARI || s == ASAGI || s == SON || tekrar)
+                bool tekrar = s.StartsWith(REPEAT) && int.TryParse(s.Substring(REPEAT.Length), out int n) && n >= 2 && n <= 9;
+                if (s == FORWARD || s == LEFT || s == RIGHT || s == UP || s == END_REPEAT || tekrar)
                     lstKomutlar.Items.Add(s);
             }
             redoStack.Clear();
             UpdateControls();
         }
 
-        private void mnuNewMaze_Click(object sender, EventArgs e) => LoadLevel(aktifSeviye);
+        private void mnuNewMaze_Click(object sender, EventArgs e) => LoadLevel(activeLevel);
 
         private void mnuMainMenu_Click(object sender, EventArgs e)
         {

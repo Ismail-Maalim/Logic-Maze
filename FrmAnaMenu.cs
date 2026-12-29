@@ -45,9 +45,9 @@ namespace Logic_Maze
 
         private void btnStartGame_Click(object sender, EventArgs e)
         {
-            int seviye = rbLevel3.Checked ? 3 : rbSeviye2.Checked ? 2 : 1;// Determine the selected level based on the radio button
+            int level = rbLevel3.Checked ? 3 : rbLevel2.Checked ? 2 : 1;// Determine the selected level based on the radio button
             
-            FrmOyun frmOyun = new FrmOyun(seviye); // Pass the selected level to the FrmOyun constructor
+            FrmOyun frmOyun = new FrmOyun(level); // Pass the selected level to the FrmOyun constructor
             frmOyun.Show();
             this.Hide();
         }

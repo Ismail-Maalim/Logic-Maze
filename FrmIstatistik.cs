@@ -34,22 +34,22 @@ namespace Logic_Maze
             series.ChartType = SeriesChartType.Column;// Set the chart type to Column (can also be Line)
             series.IsValueShownAsLabel = true; // Show values on the chart
 
-            int yuksekPuan = 0;
-            int oyunSayaci = 1;
+            int highScore = 0;
+            int gameCounter = 1;
 
             foreach (DataRow row in dt.Rows)
             {
-                int puan = int.Parse(row["Score"].ToString());
-                int seviye = int.Parse(row["Level"].ToString());
-                if (puan > yuksekPuan) yuksekPuan = puan;
-                series.Points.AddXY("Game " + oyunSayaci + " (Level " + seviye + ")", puan);
-                oyunSayaci++;
+                int score = int.Parse(row["Score"].ToString());
+                int level = int.Parse(row["Level"].ToString());
+                if (score > highScore) highScore = score;
+                series.Points.AddXY("Game " + gameCounter + " (Level " + level + ")", score);
+                gameCounter++;
             }
             chartSkor.Series.Add(series);
 
             lblOzet.Text = $"Player: {Database.KullaniciAdi}\n" +
                 $"Total Games: {dt.Rows.Count}\n" +
-                $"High Score: {yuksekPuan}";
+                $"High Score: {highScore}";
         }
 
         private void btnSaveReport_Click(object sender, EventArgs e)

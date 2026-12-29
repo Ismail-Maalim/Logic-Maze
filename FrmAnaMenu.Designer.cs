@@ -33,8 +33,8 @@
             this.grpSeviyeSec = new System.Windows.Forms.GroupBox();
             this.btnOyunaBasla = new System.Windows.Forms.Button();
             this.rbLevel3 = new System.Windows.Forms.RadioButton();
-            this.rbSeviye2 = new System.Windows.Forms.RadioButton();
-            this.rbSeviye1 = new System.Windows.Forms.RadioButton();
+            this.rbLevel2 = new System.Windows.Forms.RadioButton();
+            this.rbLevel1 = new System.Windows.Forms.RadioButton();
             this.btnIstatistikler = new System.Windows.Forms.Button();
             this.panel1 = new System.Windows.Forms.Panel();
             this.btnCikisYap = new System.Windows.Forms.Button();
@@ -72,8 +72,8 @@
             // 
             this.grpSeviyeSec.Controls.Add(this.btnOyunaBasla);
             this.grpSeviyeSec.Controls.Add(this.rbLevel3);
-            this.grpSeviyeSec.Controls.Add(this.rbSeviye2);
-            this.grpSeviyeSec.Controls.Add(this.rbSeviye1);
+            this.grpSeviyeSec.Controls.Add(this.rbLevel2);
+            this.grpSeviyeSec.Controls.Add(this.rbLevel1);
             this.grpSeviyeSec.ForeColor = System.Drawing.Color.DarkGoldenrod;
             this.grpSeviyeSec.Location = new System.Drawing.Point(23, 110);
             this.grpSeviyeSec.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
@@ -108,30 +108,30 @@
             this.rbLevel3.Text = "Level 3: Complex";
             this.rbLevel3.UseVisualStyleBackColor = true;
             // 
-            // rbSeviye2
+            // rbLevel2
             // 
-            this.rbSeviye2.AutoSize = true;
-            this.rbSeviye2.Location = new System.Drawing.Point(5, 69);
-            this.rbSeviye2.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.rbSeviye2.Name = "rbSeviye2";
-            this.rbSeviye2.Size = new System.Drawing.Size(174, 20);
-            this.rbSeviye2.TabIndex = 3;
-            this.rbSeviye2.Text = "Level 2: Maze with Traps";
-            this.rbSeviye2.UseVisualStyleBackColor = true;
+            this.rbLevel2.AutoSize = true;
+            this.rbLevel2.Location = new System.Drawing.Point(5, 69);
+            this.rbLevel2.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.rbLevel2.Name = "rbLevel2";
+            this.rbLevel2.Size = new System.Drawing.Size(174, 20);
+            this.rbLevel2.TabIndex = 3;
+            this.rbLevel2.Text = "Level 2: Maze with Traps";
+            this.rbLevel2.UseVisualStyleBackColor = true;
             // 
-            // rbSeviye1
+            // rbLevel1
             // 
-            this.rbSeviye1.AutoSize = true;
-            this.rbSeviye1.Checked = true;
-            this.rbSeviye1.ForeColor = System.Drawing.Color.DarkCyan;
-            this.rbSeviye1.Location = new System.Drawing.Point(5, 36);
-            this.rbSeviye1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.rbSeviye1.Name = "rbSeviye1";
-            this.rbSeviye1.Size = new System.Drawing.Size(170, 20);
-            this.rbSeviye1.TabIndex = 3;
-            this.rbSeviye1.TabStop = true;
-            this.rbSeviye1.Text = "Level 1: Basic Algorithm";
-            this.rbSeviye1.UseVisualStyleBackColor = true;
+            this.rbLevel1.AutoSize = true;
+            this.rbLevel1.Checked = true;
+            this.rbLevel1.ForeColor = System.Drawing.Color.DarkCyan;
+            this.rbLevel1.Location = new System.Drawing.Point(5, 36);
+            this.rbLevel1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.rbLevel1.Name = "rbLevel1";
+            this.rbLevel1.Size = new System.Drawing.Size(170, 20);
+            this.rbLevel1.TabIndex = 3;
+            this.rbLevel1.TabStop = true;
+            this.rbLevel1.Text = "Level 1: Basic Algorithm";
+            this.rbLevel1.UseVisualStyleBackColor = true;
             // 
             // btnIstatistikler
             // 
@@ -247,8 +247,8 @@
         private System.Windows.Forms.GroupBox grpSeviyeSec;
         private System.Windows.Forms.Button btnOyunaBasla;
         private System.Windows.Forms.RadioButton rbLevel3;
-        private System.Windows.Forms.RadioButton rbSeviye2;
-        private System.Windows.Forms.RadioButton rbSeviye1;
+        private System.Windows.Forms.RadioButton rbLevel2;
+        private System.Windows.Forms.RadioButton rbLevel1;
         private System.Windows.Forms.Button btnIstatistikler;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.Button btnYeniOyun;

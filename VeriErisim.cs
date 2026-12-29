@@ -77,18 +77,18 @@ namespace Logic_Maze
 
         // ---------- Score ----------
 
-        public static void AddScore(int kullaniciId, int seviye, int puan, int hamleSayisi, int yildiz)
+        public static void AddScore(int kullaniciId, int level, int score, int moveCount, int stars)
         {
             using (var con = OpenConnection())
             using (var cmd = new SQLiteCommand(
                 "INSERT INTO Skor (KullaniciId, Seviye, Puan, HamleSayisi, Yildiz, Tarih) " +
-                "VALUES (@id, @seviye, @puan, @hamle, @yildiz, @tarih)", con))
+                "VALUES (@id, @seviye, @score, @hamleSayisi, @yildiz, @tarih)", con))
             {
                 cmd.Parameters.AddWithValue("@id", kullaniciId);
-                cmd.Parameters.AddWithValue("@seviye", seviye);
-                cmd.Parameters.AddWithValue("@puan", puan);
-                cmd.Parameters.AddWithValue("@hamle", hamleSayisi);
-                cmd.Parameters.AddWithValue("@yildiz", yildiz);
+                cmd.Parameters.AddWithValue("@seviye", level);
+                cmd.Parameters.AddWithValue("@score", score);
+                cmd.Parameters.AddWithValue("@hamleSayisi", moveCount);
+                cmd.Parameters.AddWithValue("@yildiz", stars);
                 cmd.Parameters.AddWithValue("@tarih", DateTime.Now.ToString("dd-MM-yyyy HH:mm:ss"));
                 cmd.ExecuteNonQuery();
             }
