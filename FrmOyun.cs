@@ -449,7 +449,7 @@ namespace Logic_Maze
                     foreach (string s in File.ReadAllLines(ofd.FileName))
                     {
                         bool tekrar = s.StartsWith(REPEAT) && int.TryParse(s.Substring(REPEAT.Length), out int n) && n >= 2 && n <= 9;
-                        if (s == FORWARD || s == LEFT || s == RIGHT || s == UP || s == END_REPEAT || tekrar)
+                        if (s == FORWARD || s == LEFT || s == RIGHT || s == UP || s == DOWN || s == END_REPEAT || tekrar)
                             lstKomutlar.Items.Add(s);
                     }
                     redoStack.Clear();
