@@ -9,7 +9,7 @@ namespace Logic_Maze
         public FrmAnaMenu()
         {
             InitializeComponent();
-            FormClosed += (s, e) => Application.Exit();
+        
         }
 
         private void FrmAnaMenu_Load(object sender, EventArgs e)

@@ -34,7 +34,6 @@ namespace Logic_Maze
             InitializeComponent();
             WindowState = FormWindowState.Maximized;
             activeLevel = baslangicSeviyesi;
-            FormClosed += (s, e) => Application.Exit();
         }
 
         private void FrmOyun_Load(object sender, EventArgs e)
@@ -440,16 +439,23 @@ namespace Logic_Maze
 
         private void mnuLoad_Click(object sender, EventArgs e)
         {
-            if (!File.Exists("komutlar.txt")) { MessageBox.Show("Command file not found.", "Error"); return; }
-            lstKomutlar.Items.Clear();
-            foreach (string s in File.ReadAllLines("komutlar.txt"))
+            using (OpenFileDialog ofd = new OpenFileDialog())
             {
-                bool tekrar = s.StartsWith(REPEAT) && int.TryParse(s.Substring(REPEAT.Length), out int n) && n >= 2 && n <= 9;
-                if (s == FORWARD || s == LEFT || s == RIGHT || s == UP || s == END_REPEAT || tekrar)
-                    lstKomutlar.Items.Add(s);
+                ofd.Filter = "Text Files|*.txt|All Files|*.*";
+                ofd.Title = "Load Command File";
+                if (ofd.ShowDialog() == DialogResult.OK)
+                {
+                    lstKomutlar.Items.Clear();
+                    foreach (string s in File.ReadAllLines(ofd.FileName))
+                    {
+                        bool tekrar = s.StartsWith(REPEAT) && int.TryParse(s.Substring(REPEAT.Length), out int n) && n >= 2 && n <= 9;
+                        if (s == FORWARD || s == LEFT || s == RIGHT || s == UP || s == END_REPEAT || tekrar)
+                            lstKomutlar.Items.Add(s);
+                    }
+                    redoStack.Clear();
+                    UpdateControls();
+                }
             }
-            redoStack.Clear();
-            UpdateControls();
         }
 
         private void mnuNewMaze_Click(object sender, EventArgs e) => LoadLevel(activeLevel);
